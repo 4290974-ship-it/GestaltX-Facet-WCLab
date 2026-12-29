@@ -24,7 +24,9 @@ final class SystemSettingsModel: ObservableObject {
             if handle >= 0 { return handle }
             throw GestaltFailure("These system settings are not accessible on this device.")
             #endif
-        }, release: { worse_query_release($0) }, event: { text in
+        }, release: { worse_query_release($0) }, writeOverride: { target, data in
+            try GXSystemSettingsWriteFallback.write(target, data: data)
+        }, event: { text in
             let tagged = text.hasPrefix("[") ? text : "[device] " + text
             NotificationCenter.default.post(name: Notification.Name("GestaltX.worse_query.log"), object: nil,
                                             userInfo: ["message": tagged])
