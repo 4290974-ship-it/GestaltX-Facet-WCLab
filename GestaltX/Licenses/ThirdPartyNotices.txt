@@ -57,3 +57,33 @@ idevice / idevice-ffi — Jackson Coxson (MIT), https://github.com/jkcoxson/idev
 GestaltX reuses AirCard-iOS's device connection path (RSD/Lockdown tunnel, RPPairing self-pairing host, syslog_relay read loop) over the vendored idevice crate (revision 7bd551c, MIT), to determine which app plays which notification sound. AirCard's Airlift file-injection exploit is NOT included. Cancellation is rewritten to be serialized and generation-scoped; the pairing PIN and key material are never logged. The vendored idevice carries one local change (OPACK back-reference decoding). Full texts: AirCard-MIT.txt, idevice-MIT.txt; details in Native/DeviceConsole/NOTICE.md.
 
 Wallpaper Clear Collections + Videos (this fork): Pocket Poster by leminlimez, https://github.com/leminlimez/Pocket-Poster. GNU GPL version 3; full text: Pocket-Poster-GPL-3.0.txt. Ported Reset Collections (labelled Clear Collections), the Videos frame-to-CAML generator, looping preview player and the VideoCAML descriptor template. Generated descriptors are installed through GestaltX's own wallpaper pipeline.
+
+5. Facet 0.2.6 feature module
+Upstream: https://github.com/huami1314/Facet (tag v0.2.6)
+Copyright (C) 2026 huamidev. GNU GPL version 3; full text: GestaltX-GPL-3.0.txt.
+Included: GestaltX/Modules/Facet — Wallet card artwork, AirDrop, Watch pairing,
+Liquid Glass, CarPlay wallpaper, Passcode Theme, custom app icons, AI Home
+Organizer, app badges, status bar, camera and system tweaks, call-recording
+tones, settings transfer and Facet's in-place tool backup center. Facet's app
+shell, About/Welcome/log/token UI, asset catalog and widget extension are not
+included. The bundled AirBeep silent-tone assets are included. Facet upstream
+acknowledgements: hotd0g (lostfnm), blobswap (YangJiiii / rooootdev), NeoSpring
+(rooootdev), AirBeep (LinkPass888), Nugget/GoldenNugget (leminlimez /
+GoldensHQ), CarCanvas (leminlimez), and the projects listed in Facet's README
+and THIRD_PARTY_NOTICES.md.
+
+6. WCLab 2.0.5 feature module
+Upstream: https://github.com/huami1314/WCLab (tag v2.0.5)
+Copyright (C) 2026 huamidev. GNU GPL version 3; full text: GestaltX-GPL-3.0.txt.
+Included: GestaltX/Modules/WCLab — WeChat experiment cache engine, curated
+catalog, key explorer, config import/export, hot update, dynamic config / + Menu,
+experiment-cache backups and locking, and chat Easter eggs. WCLab's own
+notification-sound and launch-image modules are not duplicated; GestaltX's App
+Audio Library and App Launch Images provide those functions. WCLab's original
+hotd0g transport is not compiled; its WCHotd0g.h API is adapted onto GestaltX's
+access layer. WCLab upstream acknowledgements: lostfnm (hotd0g), rooootdev
+(blobswap), forcequitOS / Taj C (worse_query), PIE-xu (WCDuoGlass) and
+huami1314 (WCABTestConfig).
+
+This merged build is not an official Facet or WCLab release. The upstream
+authors are not responsible for changes made for this merge.

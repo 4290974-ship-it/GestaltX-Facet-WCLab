@@ -47,6 +47,27 @@ com.apple.app-sandbox.read-write
 4. Consume the returned scope and verify that its resolved path equals the requested
    path before handing the handle to callers.
 
+## Shared SystemGroup paths (direct bookmark)
+
+`/private/var/containers/Shared/SystemGroup/...` (including the
+`systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles`
+directory used by Lock Screen Text) is outside both the Photos traversal root
+and the LocalStorage Library root. For these paths GestaltX now uses a plain
+bookmark resolved through the same ungated `resolveBookmarkData:` method:
+
+- `GXCustomizationAccess acquirePath:` tries the direct bookmark first for
+  `/private/var/containers/...` after the MobileGestalt route check, and falls
+  back to the selected route if the daemon refuses it.
+- `GXHotd0gAccess acquirePath:route:detail:` reports route `bookmark` and uses
+  `acquireDirectBookmarkPath:` for the same prefix.
+- The direct-bookmark verification accepts an exact path match or an alias that
+  resolves to the same device/inode (for example `/var` versus `/private/var`).
+  An unrelated resolved path is still rejected and its scope released.
+
+This replaces the earlier diagnostic binary patches that redirected
+`acquirePath:route:detail:` and NOPed the path-mismatch branch. The source route
+is covered by the same session log line `[splork] direct bookmark ... matches=1`.
+
 ## Signing requirements
 
 - Any access route needs a signed App Group (used by the legacy MG query).

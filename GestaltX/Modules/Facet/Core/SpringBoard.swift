@@ -477,7 +477,13 @@ final class SpringBoardModel: ObservableObject {
         log = []
         let collector = LineCollector(tag: "springboard")
         let store = PlistStore.shared
-        let targetDomains = PlistDomain.allCases.filter { domains.contains($0) && store.hasBackup($0) }
+        // A backup made on iOS 26 may contain .springboard values, but that
+        // domain is not writable from a sandboxed app on iOS 27+. Skip it just
+        // like apply() does instead of failing or partially restoring the batch.
+        let sbWritable = SBCatalog.springboardDomainWritable
+        let targetDomains = PlistDomain.allCases.filter {
+            domains.contains($0) && store.hasBackup($0) && (sbWritable || $0 != .springboard)
+        }
         let result: Result<Set<PlistDomain>, Error> = await Task.detached(priority: .userInitiated) {
             do {
                 var restoredDomains: Set<PlistDomain> = []

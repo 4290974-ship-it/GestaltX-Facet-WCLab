@@ -820,7 +820,8 @@ static NSNumber *GXHDInodeForPath(NSString *path) {
 
 + (NSString *)plannedRouteForPath:(NSString *)path {
     NSString *canonical = GXHDNormalizedPath(path);
-    if ([canonical hasPrefix:@"/private/var/mobile/Containers/"]) return @"photos";
+    if ([canonical isEqualToString:@"/private/var/mobile/Containers"] ||
+        [canonical hasPrefix:@"/private/var/mobile/Containers/"]) return @"photos";
     if ([canonical isEqualToString:@"/private/var/mobile/Media"] ||
         [canonical hasPrefix:@"/private/var/mobile/Media/"]) return @"photos";
     // /private/var/containers is outside both PhotosFileProvider's traversal
@@ -862,7 +863,14 @@ static NSNumber *GXHDInodeForPath(NSString *path) {
     NSString *provider = nil;
     NSString *item = nil;
     NSString *routeName = nil;
-    if ([canonical hasPrefix:@"/private/var/mobile/Containers/"]) {
+    if ([canonical isEqualToString:@"/private/var/mobile/Containers"]) {
+        // WCLab (and our WCHotd0g adapter) asks for the whole container tree
+        // root so WeChat clones can be enumerated. PhotosFileProvider reaches
+        // it with the same four-level traversal used for descendants.
+        provider = @"com.apple.mobileslideshow.PhotosFileProvider";
+        item = @"../../../../";
+        routeName = @"photos";
+    } else if ([canonical hasPrefix:@"/private/var/mobile/Containers/"]) {
         // PhotosFileProvider sits four levels under Containers.
         provider = @"com.apple.mobileslideshow.PhotosFileProvider";
         item = [@"../../../../" stringByAppendingString:

@@ -13,6 +13,19 @@
 
 A MobileGestalt editor for iPhone and iPad. Developed by [huamidev](https://github.com/huamidev).
 
+> **Merged build (Facet 0.2.6 + WCLab 2.0.5)**
+>
+> This build starts from GestaltX 1.2.4 (lock-screen bookmark fix) and adds two tabs:
+>
+> - **Facet**: Wallet card artwork, permanent AirDrop “Everyone”, cross-version Apple Watch pairing, detailed Liquid Glass switches, CarPlay wallpapers, passcode keypad themes, custom app icons and batch import, AI Home Organizer, app badges, status bar (dual-SIM / battery / signal / clock), hidden camera and system switches, call-recording tone silencing, settings transfer, and Facet's tool backup center.
+> - **WeChat (WCLab)**: 33 curated WeChat experiment switches across visual, chat, moments, utility and experimental categories; an experiment key explorer; remote/local and gray-config import/export; hot-update management; dynamic `+ Menu`; experiment-cache backup and locking; chat Easter eggs; and multi-instance container/account selection.
+>
+> Duplicate stacks were removed: WCLab's notification-sound and launch-image tools are replaced by GestaltX's App Audio Library and App Launch Images; Facet's About, welcome, log, token and NeoSpring screens use GestaltX's existing implementations. Facet's App Intents / Control Center widget extension is not part of this build.
+>
+> Source-level fixes: the plain-bookmark route for `ConfigurationProfiles` (needed by lock-screen text) is now part of `GXHotd0gAccess` / `GXCustomizationAccess`, not a binary patch. WCLab 2.0.5's broken iOS 27.3 hotd0g carrier is replaced by GestaltX's access layer through the `WCHotd0g.m` adapter. GestaltX's 73 previously missing localization keys now have Simplified Chinese; the complete Facet and WCLab catalogs are merged (1,899 keys × 11 locales; newly added modules fall back to English where a non-Chinese locale lacks a translation).
+>
+> Source and builds: <https://github.com/4290974-ship-it/GestaltX-Facet-WCLab>
+
 ## Features
 
 | Category | Presets and tools |

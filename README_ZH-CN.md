@@ -13,6 +13,19 @@
 
 适用于 iPhone 和 iPad 的 MobileGestalt 编辑工具，由 [huamidev](https://github.com/huamidev) 开发。
 
+> **合并版说明（Facet 0.2.6 + WCLab 2.0.5）**
+>
+> 本构建以 GestaltX 1.2.4 锁屏修复版为底座，新增两个标签页：
+>
+> - **Facet**：钱包卡面、AirDrop 永久“所有人”、Apple Watch 跨版本配对、液态玻璃细节开关、CarPlay 壁纸、锁屏密码键盘主题、自定义应用图标与批量导入、AI 桌面整理、应用角标、状态栏（双卡 / 电池 / 信号 / 时钟）、原生相机隐藏开关、系统隐藏开关、通话录音提示音静音、设置导入导出，以及 Facet 工具备份中心。
+> - **微信（WCLab）**：33 个精选微信实验开关（液态玻璃、聊天、朋友圈、实用功能与实验项）、实验键浏览器、远程/本地配置与灰度配置导入导出、热更新管理、动态配置 `+ 菜单`、实验缓存备份与锁定、聊天彩蛋，以及微信多开容器与账号目录选择。
+>
+> 合并时去掉了重复实现：WCLab 的通知音与启动图改用 GestaltX 原有的“应用音频库”和“应用启动图”；Facet 的关于页、首次欢迎、日志页、Token 管理和 NeoSpring 改用 GestaltX 现有实现。Facet 的快捷指令 / 控制中心小组件扩展未包含在本构建中。
+>
+> 源码级修复：锁屏底部文字所需的 `ConfigurationProfiles` 直接书签路线已正式写入 `GXHotd0gAccess` / `GXCustomizationAccess`，不再依赖二进制补丁；WCLab 2.0.5 在 iOS 27.3 上失效的 hotd0g 载体已替换为 GestaltX 访问层，由 `WCHotd0g.m` 适配。GestaltX 原有的 73 个缺失本地化 key 已补齐简体中文，并合并了 Facet 与 WCLab 的完整文案目录（共 1,899 个 key × 11 种语言；新增模块的非中文小语种在缺译时回退英文）。
+>
+> 合并源码与构建：<https://github.com/4290974-ship-it/GestaltX-Facet-WCLab>
+
 ## 功能
 
 | 分类 | 预设与工具 |

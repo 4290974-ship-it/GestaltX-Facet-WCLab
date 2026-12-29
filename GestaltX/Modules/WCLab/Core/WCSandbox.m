@@ -920,14 +920,24 @@ static NSString *WCContainerBundleID(NSString *containerPath) {
 /// 都返回 0，微信当然找不到。hotd0g 一条 grant 就够（/private/var/mobile/Containers），
 /// 拿到后整个子树都能直接 stat。
 static void WCEnsureContainerEscape(void) {
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
+    // Keep a retryable guard instead of dispatch_once: if hotd0g fails
+    // transiently during container discovery, the previous implementation
+    // could never obtain the container-tree grant until the app was relaunched.
+    static NSObject *guard;
+    static dispatch_once_t guardOnce;
+    dispatch_once(&guardOnce, ^{ guard = [NSObject new]; });
+    static int64_t containerTreeLease = -1;
+    @synchronized (guard) {
         if (WCEscaperMethodSelected() != WCEscaperMethodHotd0g) return;
         // 巨魔版本来就能直接列容器，别为它去连守护进程。
         if (WCCanListDirectly(@"/private/var/mobile/Containers/Data/Application")) return;
+        // The lease is deliberately kept for the whole process: it is the
+        // container-tree grant that makes WeChat clone discovery possible.
+        if (containerTreeLease >= 0) return;
         int64_t handle = WCHotd0gGrant(@"/private/var/mobile/Containers", NULL);
+        if (handle >= 0) containerTreeLease = handle;
         WCSandboxLog(NSLocalizedString(@"Container tree escape: %@", nil), handle >= 0 ? @"ok" : @"failed");
-    });
+    }
 }
 
 NSArray<WCWeChatApp *> *WCWeChatApps(void) {

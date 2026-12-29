@@ -81,6 +81,10 @@ struct AboutView: View {
         return VStack(spacing: 8) {
             Text("Version: \(GestaltBrand.version) (\(GestaltBrand.build))")
                 .foregroundStyle(.secondary)
+            if let merge = Bundle.main.object(forInfoDictionaryKey: "GXMergeBuild") as? String {
+                Text(merge)
+                    .foregroundStyle(.secondary.opacity(0.8))
+            }
             Text("Developed by huamidev")
                 .foregroundStyle(.secondary.opacity(0.7))
             Text("© \(String(year)) huamidev. All rights reserved.")
@@ -100,6 +104,11 @@ struct CreditsView: View {
                 NavigationLink { LicenseTextView(name: "GestaltX-GPL-3.0", title: "GNU GPL v3") } label: { Text("GNU GPL v3") }
             }
             Section(L("Credits")) {
+                credit("Facet 0.2.6", author: "huami1314 · GPL v3", url: "https://github.com/huami1314/Facet")
+                credit("WCLab 2.0.5", author: "huami1314 · GPL v3", url: "https://github.com/huami1314/WCLab")
+                credit("CarCanvas", author: "leminlimez", url: "https://github.com/leminlimez/CarCanvas")
+                credit("AirBeep", author: "LinkPass888", url: "https://github.com/LinkPass888/AirBeep")
+                credit("WCDuoGlass", author: "PIE-xu", url: "https://github.com/PIE-xu/WCDuoGlass")
                 credit("hotd0g", author: "lostfnm · Simon Münch", url: "https://github.com/lostfnm/hotd0g")
                 credit("Splork", author: "huami1314 · lostfnm", url: "https://github.com/huami1314/splork")
                 credit("blobswap", author: "YangJiiii · rooootdev", url: "https://github.com/YangJiiii/blobswap")
