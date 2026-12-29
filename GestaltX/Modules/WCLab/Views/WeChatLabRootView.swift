@@ -29,6 +29,7 @@ enum PickerSheet: String, Identifiable {
 /// shell, About tab, onboarding and star prompt are intentionally not ported.
 struct WeChatLabRootView: View {
     @StateObject private var store = WCLabStore()
+    @ObservedObject private var configInbox = WCLabIncomingConfigInbox.shared
     @State private var didStart = false
     @State private var shareItem: ShareURLItem?
     @State private var manualAccountPath = ""
@@ -40,13 +41,8 @@ struct WeChatLabRootView: View {
             home
         }
         .environmentObject(store)
-        .onOpenURL { url in
-            // 从其它 App 分享进来的配置：载入后直接打开灰度配置页确认写入。
-            // GestaltX also receives shared plist/wallpaper files through its own
-            // onOpenURL; only JSON experiment configs belong to this screen.
-            guard url.pathExtension.lowercased() == "json" else { return }
-            store.importConfigFile(from: url)
-            if store.stagedPack != nil { showsConfigManager = true }
+        .onChange(of: configInbox.pendingURL) { _, url in
+            consumePendingConfig(url)
         }
         .sheet(item: $shareItem) { WCShareSheet(url: $0.url) }
         .alert("WCLab", isPresented: Binding(
@@ -62,7 +58,15 @@ struct WeChatLabRootView: View {
             didStart = true
             store.bootstrapEnvironment(showError: false)
             store.syncCatalog()
+            consumePendingConfig(configInbox.pendingURL)
         }
+    }
+
+    private func consumePendingConfig(_ url: URL?) {
+        guard let url else { return }
+        configInbox.pendingURL = nil
+        store.importConfigFile(from: url)
+        if store.stagedPack != nil { showsConfigManager = true }
     }
 
     private var currentContainerBundleID: String {

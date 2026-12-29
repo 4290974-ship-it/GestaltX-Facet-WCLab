@@ -492,12 +492,25 @@ static int64_t GXAcquireViaWorseQuery(NSString *path) {
     // back to the normal route selection if the daemon refuses the bookmark.
     NSString *canonical = [path hasPrefix:@"/var/"] ? [@"/private" stringByAppendingString:path] : path;
     if ([canonical hasPrefix:@"/private/var/containers/"]) {
+        // A manually selected worse_query route must not silently use hotd0g.
+        if (route == GXAccessRouteWorseQuery) {
+            return GXAcquireViaWorseQuery(path);
+        }
+        if (![GXHotd0gAccess supported]) {
+            if (route == GXAccessRouteHotd0g) return GXHotd0gErrorUnsupported;
+            return GXAcquireViaWorseQuery(path);
+        }
         int64_t direct = [GXHotd0gAccess acquireDirectBookmarkPath:canonical];
         if (direct >= 0) {
             GXAccessLog(@"acquire %@ via direct bookmark handle=%lld", canonical, (long long)direct);
             return direct;
         }
         GXAccessLog(@"direct bookmark failed for %@ (code %lld); trying selected route", canonical, (long long)direct);
+        // GXHotd0gAccess would choose the same direct route for this prefix.
+        // Do not pay for a second 6-second XPC timeout: in manual hotd0g mode
+        // return the error, and in Auto mode go straight to worse_query.
+        if (route == GXAccessRouteHotd0g) return direct;
+        return GXAcquireViaWorseQuery(path);
     }
 
     if (route == GXAccessRouteHotd0g) {

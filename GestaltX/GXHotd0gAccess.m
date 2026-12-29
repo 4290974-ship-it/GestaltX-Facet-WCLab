@@ -1020,6 +1020,7 @@ static NSNumber *GXHDInodeForPath(NSString *path) {
 }
 
 + (int64_t)acquireDirectBookmarkPath:(NSString *)path {
+    if (![self supported]) return GXHotd0gErrorUnsupported;
     NSString *canonical = GXHDNormalizedPath([path stringByStandardizingPath]);
     if (!canonical.length) return GXHotd0gErrorOutside;
     NSError *bookmarkError = nil;

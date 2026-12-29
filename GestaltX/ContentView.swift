@@ -150,6 +150,14 @@ struct ContentView: View {
             Text(L("Share this device's plist to GestaltX to edit its keys and values or restore a verified backup. Export a copy from GestaltX first to keep a device-bound proof."))
         }
         .onOpenURL { url in
+            // WCLab experiment configs are JSON; keep them away from the
+            // MobileGestalt plist importer. Deliver them through the module's
+            // inbox so opening works even before the WeChat tab is mounted.
+            if url.isFileURL, url.pathExtension.lowercased() == "json" {
+                selectedTab = 3
+                WCLabIncomingConfigInbox.shared.pendingURL = url
+                return
+            }
             if url.scheme?.lowercased() == SharedAppGroups.hostURLScheme.lowercased(), url.host == "share" {
                 Task { await checkSharedImport() }
             } else if url.isFileURL {
