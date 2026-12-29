@@ -12,7 +12,11 @@
 //       Caches directory covered by GXMGTokenAccess's read-write scope);
 //    2. write the new bytes through the link (same inode as the real file);
 //    3. remove the temporary link and let SystemSettingsStore read back and
-//       verify the real path.
+//       verify the real path;
+//    4. if the sandbox refuses file-link outside the app container, reuse the
+//       proven iOS 27.3+ App-Group container-root race (normally used for the
+//       MobileGestalt cache) against the ConfigurationProfiles SystemGroup
+//       container root and write through that temporary read-write scope.
 //
 //  The normal atomic write is still attempted when the direct lease reports
 //  write access; older iOS versions keep their previous behaviour.
@@ -135,6 +139,27 @@ enum GXSystemSettingsWriteFallback {
             }
         } else {
             log("MG Caches read-write lease unavailable: \(mgHandle)")
+        }
+
+        // Last resort: the sandbox may deny file-link for a file outside the
+        // app container even when the link's destination is writable. Ask the
+        // 27.3+ container-root race for a read-write scope covering the whole
+        // ConfigurationProfiles SystemGroup container instead.
+        let scopeHandle = GXMGTokenAccess.acquireConfigurationProfilesScope()
+        if scopeHandle >= 0 {
+            defer { worse_query_release(scopeHandle) }
+            do {
+                log("configurationprofiles scope acquired handle=\(scopeHandle); retrying write")
+                try data.write(to: target, options: .atomic)
+                if let mode { _ = Darwin.chmod(path, mode_t(mode)) }
+                log("configurationprofiles scope write succeeded for \(path)")
+                return
+            } catch {
+                lastError = Int32((error as NSError).code)
+                log("configurationprofiles scope write failed: \(error.localizedDescription)")
+            }
+        } else {
+            log("configurationprofiles scope unavailable: \(scopeHandle)")
         }
         throw posixError("hard-link fallback", lastError)
     }

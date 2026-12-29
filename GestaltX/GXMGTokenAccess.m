@@ -417,6 +417,7 @@ static BOOL GXMGTestParentWrite(NSMutableDictionary<NSString *, id> *diagnostics
 
 static NSString *gMGRaceGroup;
 static uint64_t gMGRaceFlags;
+static uint64_t gMGRacePart = 3;
 static volatile int gMGRaceGo;
 static volatile double gMGRaceStart;
 static volatile double gMGRaceEnd;
@@ -441,7 +442,7 @@ static void *GXMGQueryThread(void *argument) {
         }
         gMGAPI.set_class(query, 7);
         gMGAPI.set_groups(query, GXMGXPCArray(@[gMGRaceGroup]));
-        gMGAPI.set_part(query, 3);
+        gMGAPI.set_part(query, gMGRacePart);
         gMGAPI.set_flags(query, gMGRaceFlags);
         gMGRaceStart = GXMGNowUs();
         gMGRaceGo = 1;
@@ -466,7 +467,17 @@ static void *GXMGQueryThread(void *argument) {
     return NULL;
 }
 
-static int64_t GXMGRaceTokenForGroup(NSString *group, NSMutableDictionary<NSString *, id> *diagnostics) {
+/// The iOS 27.3+ race is not specific to the MobileGestalt cache: the token
+/// path is recomputed from the container root after the swap. Pointing the
+/// same query at another SystemGroup container with part 0 yields a scope for
+/// that container's root. This is used as a last-resort writer for
+/// ConfigurationProfiles when iOS 27.3.1 returns a read-only plain bookmark.
+static int64_t GXMGRaceTokenForGroupTarget(NSString *group,
+                                          NSString *targetContainer,
+                                          uint64_t part,
+                                          NSString *expectedPrefix,
+                                          NSString *tokenMarker,
+                                          NSMutableDictionary<NSString *, id> *diagnostics) {
     if ([GXMGTokenAccess isProtectedAppGroup:group containerPath:nil]) {
         GXMLog(@"race refused protected group=%@", group);
         return GXMGTokenErrorProtectedGroup;
@@ -482,7 +493,8 @@ static int64_t GXMGRaceTokenForGroup(NSString *group, NSMutableDictionary<NSStri
         return GXMGTokenErrorRaceFailed;
     }
     GXMGRecoverStaleCachesBackup(containerPath);
-    GXMLog(@"race group=%@ P=%@", group, containerPath);
+    gMGRacePart = part;
+    GXMLog(@"race group=%@ P=%@ target=%@ part=%llu", group, containerPath, targetContainer, (unsigned long long)part);
     const uint64_t flags = 0xA300000000ULL; // includePath|includeInfo|includeCreator|type3
     NSString *backup = GXMGSwapBackupPath(containerPath);
     // 1.2.0-style race: sweep 0..240 us in 2 us steps with jitter.
@@ -504,7 +516,7 @@ static int64_t GXMGRaceTokenForGroup(NSString *group, NSMutableDictionary<NSStri
         if (lstat(symbolic.fileSystemRepresentation, &linkTmp) == 0 && S_ISLNK(linkTmp.st_mode)) {
             unlink(symbolic.fileSystemRepresentation);
         }
-        if (symlink(GXMGSystemGroupContainer.fileSystemRepresentation, symbolic.fileSystemRepresentation) != 0) {
+        if (symlink(targetContainer.fileSystemRepresentation, symbolic.fileSystemRepresentation) != 0) {
             GXMLog(@"race attempt%d symlink setup failed errno=%d", attempt, errno);
             break;
         }
@@ -584,7 +596,7 @@ static int64_t GXMGRaceTokenForGroup(NSString *group, NSMutableDictionary<NSStri
             NSString *path = paths[index];
             NSString *token = index < tokens.count ? tokens[index] : @"";
             if ([path isEqualToString:containerPath] || [path hasPrefix:[containerPath stringByAppendingString:@"/"]]) found = 1;
-            if ([token rangeOfString:@"systemgroup.com.apple.mobilegestaltcache"].location != NSNotFound) {
+            if (tokenMarker.length && [token rangeOfString:tokenMarker].location != NSNotFound) {
                 mgToken = token;
             }
         }
@@ -595,7 +607,7 @@ static int64_t GXMGRaceTokenForGroup(NSString *group, NSMutableDictionary<NSStri
             NSString *tokenPath = GXMGTokenPath(mgToken);
             GXMLog(@"race WIN parent token path=%@ tail=%@", tokenPath,
                    mgToken.length > 180 ? [mgToken substringFromIndex:mgToken.length - 180] : mgToken);
-            if (![tokenPath hasPrefix:GXMGSystemGroupCaches]) {
+            if (expectedPrefix.length && ![tokenPath hasPrefix:expectedPrefix]) {
                 GXMLog(@"race token path mismatch; ignoring");
                 continue;
             }
@@ -966,7 +978,10 @@ static int64_t GXMGLegacyTokenForGroup(NSString *group, NSMutableDictionary<NSSt
         if (canRace) {
             gMGLogTag = @"mgcache";
             for (NSString *group in safeGroups) {
-                handle = GXMGRaceTokenForGroup(group, diagnostics);
+                handle = GXMGRaceTokenForGroupTarget(group, GXMGSystemGroupContainer, 3,
+                                                      GXMGSystemGroupCaches,
+                                                      @"systemgroup.com.apple.mobilegestaltcache",
+                                                      diagnostics);
                 if (handle >= 0) break;
             }
         }
@@ -989,6 +1004,81 @@ static int64_t GXMGLegacyTokenForGroup(NSString *group, NSMutableDictionary<NSSt
         diagnostics[@"handle"] = @(handle);
         gMGLogTag = selectedRoute == GXAccessRouteHotd0g ? @"splork" : @"access";
         GXMLog(@"failed: %@ (%lld)", [self descriptionForError:handle], (long long)handle);
+        return handle;
+    } @finally {
+        [lock unlock];
+    }
+}
+
+/// Acquires a read-write scope for the whole ConfigurationProfiles SystemGroup
+/// container on iOS 27.3+. iOS 27.3.1 returns only a read-only token for the
+/// plain bookmark route, so Settings writes use the same container-root race
+/// as the MobileGestalt cache, but with part 0 and the ConfigurationProfiles
+/// container as the symlink target. Returns a consumed handle, or a negative
+/// GXMGTokenError. Only the fallback write path should call this: the race
+/// temporarily renames the signed App Group container and restores it before
+/// returning.
++ (int64_t)acquireConfigurationProfilesScope {
+    static NSString *const container =
+        @"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles";
+    static NSString *const marker = @"systemgroup.com.apple.configurationprofiles";
+    NSLock *lock = GXMLock();
+    [lock lock];
+    @try {
+        NSMutableDictionary<NSString *, id> *diagnostics = [NSMutableDictionary dictionary];
+        diagnostics[@"path"] = container;
+        diagnostics[@"route"] = @"splork-cfprofiles";
+        gMGLastDiagnostics = diagnostics;
+        NSOperatingSystemVersion os = NSProcessInfo.processInfo.operatingSystemVersion;
+        if (!(os.majorVersion > 27 || (os.majorVersion == 27 && os.minorVersion >= 3))) {
+            // Older systems already give the plain bookmark read-write access.
+            return GXMGTokenErrorUnsupported;
+        }
+        if (!GXMGLoadAPI()) return GXMGTokenErrorLibrary;
+        NSArray<NSString *> *groups = [GXEntitlementsReader usableAppGroups];
+        NSMutableArray<NSString *> *safeGroups = [NSMutableArray array];
+        for (NSString *group in groups) {
+            NSString *containerPath = GXMGExistingContainerPathForGroup(group) ?: @"";
+            if ([self isProtectedAppGroup:group containerPath:containerPath]) {
+                GXMLog(@"cfprofiles refused protected App Group %@", group);
+            } else {
+                [safeGroups addObject:group];
+            }
+        }
+        if (!safeGroups.count) {
+            GXMLog(@"cfprofiles: no usable App Group");
+            return GXMGTokenErrorNoGroup;
+        }
+        gMGLogTag = @"cfprofiles";
+        GXMLog(@"acquire ConfigurationProfiles container scope os=%ld.%ld.%ld groups=%@",
+               (long)os.majorVersion, (long)os.minorVersion, (long)os.patchVersion,
+               [safeGroups componentsJoinedByString:@","]);
+        int64_t parentHandle = GXMGGrantAppGroupParent(diagnostics);
+        if (parentHandle >= 0) GXMGRecoverPendingSwapBackups();
+        BOOL canRace = GXMGTestParentWrite(diagnostics);
+        diagnostics[@"canRace"] = @(canRace);
+        int64_t handle = GXMGTokenErrorRaceFailed;
+        if (canRace) {
+            // part 0 resolves to the container root, which also covers
+            // Library/ConfigurationProfiles/SharedDeviceConfiguration.plist.
+            for (NSString *group in safeGroups) {
+                handle = GXMGRaceTokenForGroupTarget(group, container, 0, container, marker, diagnostics);
+                if (handle >= 0) break;
+            }
+        } else {
+            GXMLog(@"cfprofiles race unavailable: no write access to App Group parent (grant=%lld)",
+                   (long long)parentHandle);
+        }
+        if (parentHandle >= 0) {
+            if (gMGAPI.release) gMGAPI.release(parentHandle);
+        }
+        diagnostics[@"handle"] = @(handle);
+        if (handle >= 0) {
+            GXMLog(@"granted ConfigurationProfiles container handle=%lld", (long long)handle);
+        } else {
+            GXMLog(@"ConfigurationProfiles scope failed: %@ (%lld)",
+                   [self descriptionForError:handle], (long long)handle);
+        }
         return handle;
     } @finally {
         [lock unlock];

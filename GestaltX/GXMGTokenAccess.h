@@ -61,6 +61,15 @@ typedef NS_ENUM(NSInteger, GXMGTokenError) {
 /// Acquires with GXAccessRouteSelected().
 + (int64_t)acquireForPath:(NSString *)path;
 
+/// Last-resort writer scope for the ConfigurationProfiles SystemGroup container
+/// on iOS 27.3+, where the plain bookmark route is read-only. Reuses the same
+/// single-App-Group container-root race as the MobileGestalt cache, but with
+/// part 0 pointing at the ConfigurationProfiles container. Returns a consumed
+/// read-write handle (release with worse_query_release) or a GXMGTokenError.
+/// Temporarily renames the signed App Group container and restores it before
+/// returning, so call it only from the Settings write fallback.
++ (int64_t)acquireConfigurationProfilesScope;
+
 /// Last acquisition attempt diagnostics (for logs / About).
 + (NSDictionary<NSString *, id> *)diagnostics;
 + (NSString *)descriptionForError:(int64_t)code;
