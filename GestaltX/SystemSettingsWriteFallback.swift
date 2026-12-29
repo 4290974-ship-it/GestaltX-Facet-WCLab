@@ -107,7 +107,7 @@ enum GXSystemSettingsWriteFallback {
                 return
             } catch {
                 _ = Darwin.unlink(linkPath)
-                lastError = (error as NSError).code
+                lastError = Int32((error as NSError).code)
                 log("\(label) write via link failed: \(error.localizedDescription)")
             }
         }
@@ -126,7 +126,7 @@ enum GXSystemSettingsWriteFallback {
                     return
                 } catch {
                     _ = Darwin.unlink(linkPath)
-                    lastError = (error as NSError).code
+                    lastError = Int32((error as NSError).code)
                     log("mg-caches write via link failed: \(error.localizedDescription)")
                 }
             } else {
