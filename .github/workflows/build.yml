@@ -54,6 +54,11 @@ jobs:
       - name: Check merged localization catalog
         run: python3 tests/LocalizationTests.py
 
+      - name: Check project can be opened by this Xcode
+        run: |
+          xcodebuild -version
+          xcodebuild -list -project GestaltX.xcodeproj >/dev/null
+
       - name: Use the current build script for old tags
         # Tags made before this workflow existed have no build script.
         if: env.TAG != ''

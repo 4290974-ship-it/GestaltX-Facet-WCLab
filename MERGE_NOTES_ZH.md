@@ -49,6 +49,8 @@
    - 修复 WCLab `Text("All")` 缺译。
 7. **构建脚本**  
    两个 shell 脚本在 Git 索引中设为可执行；工作流在编译前运行本地化测试。设备控制台的 Rust/aws-lc 产物改为在构建成功后立即写缓存，避免 App 编译失败时每次重编 Rust 依赖。
+8. **Xcode 27 成员导入可见性**  
+   GestaltX 工程启用了 `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY`。Facet/WCLab 中声明 `ObservableObject` 或使用 `@Published` 的 30 个文件已显式补充 `import Combine`，否则 Xcode 27 会报“missing import of defining module 'Combine'”。这不是返回类型或架构改动。
 
 ## 测试与验证
 
