@@ -51,6 +51,9 @@ jobs:
         with:
           xcode-version: latest-stable
 
+      - name: Check merged localization catalog
+        run: python3 tests/LocalizationTests.py
+
       - name: Use the current build script for old tags
         # Tags made before this workflow existed have no build script.
         if: env.TAG != ''

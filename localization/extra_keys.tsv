@@ -1,0 +1,93 @@
+# GestaltX extra localization keys (not part of the 546-key base catalog).
+# Columns: key<TAB>zh-Hans<TAB>zh-Hant-TW/HK<TAB>source. Empty zh-Hant means English fallback.
+# Escapes: \n newline, \t tab, \\ backslash. Read by scripts/generate_localization.py.
+Dialer Themer	拨号主题	撥號主題	diagnostic-ipa
+Locating Phone container…	正在定位“电话”应用容器…	正在定位「電話」應用程式容器…	diagnostic-ipa
+The Phone app container could not be located. Try again after the device is unlocked.	无法定位“电话”应用容器。请解锁设备后重试。	無法定位「電話」應用程式容器。請解鎖裝置後重試。	diagnostic-ipa
+The Phone app container could not be opened for writing.	无法以写入方式打开“电话”应用容器。	無法以寫入方式開啟「電話」應用程式容器。	diagnostic-ipa
+Some dialer keys could not be written. Try again.	部分拨号按键写入失败，请重试。	部分撥號按鍵寫入失敗，請重試。	diagnostic-ipa
+Failed to reset dialer keys.	重置拨号按键失败。	重設撥號按鍵失敗。	diagnostic-ipa
+The zip was opened, but no dialer keys were found.	ZIP 已打开，但未找到拨号按键。	ZIP 已開啟，但找不到撥號按鍵。	diagnostic-ipa
+Imported dialer theme.	已导入拨号主题。	已匯入撥號主題。	diagnostic-ipa
+Failed to import dialer theme.	导入拨号主题失败。	匯入撥號主題失敗。	diagnostic-ipa
+Mask Keys	圆形遮罩	圓形遮罩	diagnostic-ipa
+Get Current Keys	读取当前按键	讀取目前按鍵	diagnostic-ipa
+Open Phone	打开电话	開啟電話	diagnostic-ipa
+Clear Keys	清除按键	清除按鍵	diagnostic-ipa
+Menu	菜单	選單	diagnostic-ipa
+Custom key size	自定义按键大小	自訂按鍵大小	diagnostic-ipa
+Width	宽度	寬度	diagnostic-ipa
+Height	高度	高度	diagnostic-ipa
+Set	确定	確定	diagnostic-ipa
+Enter width and height in points (50–2500).	请输入宽度和高度（单位：点，范围 50–2500）。	請輸入寬度和高度（單位：點，範圍 50–2500）。	diagnostic-ipa
+Open Phone?	打开“电话”？	開啟「電話」？	diagnostic-ipa
+Not Now	暂不	暫不	diagnostic-ipa
+Key Size	按键大小	按鍵大小	diagnostic-ipa
+Import a TelephonyUI theme zip, preview the 12 keys, then apply. Only the dial pad keys can be themed — not the green call button.	导入 TelephonyUI 主题 ZIP，预览 12 个按键后再应用。只能修改拨号键盘按键，不能修改绿色呼叫按钮。	匯入 TelephonyUI 主題 ZIP，預覽 12 個按鍵後再套用。只能修改撥號鍵盤按鍵，不能修改綠色通話按鈕。	diagnostic-ipa
+Apply Dialer Theme	应用拨号主题	套用撥號主題	diagnostic-ipa
+These wallpapers were applied on a different device. They were not removed.	这些壁纸是在其他设备上应用的，因此未被移除。		authored
+There is nothing to restore.	没有可还原的内容。		authored
+Original PosterBoard files were restored. Force-close PosterBoard afterward.	已还原 PosterBoard 原始文件。之后请强制关闭 PosterBoard。		authored
+If this keeps failing, tap Clear Collections and try again.	如果仍然失败，请点按“清除壁纸合集”后重试。		authored
+The system language could not be read. Change the language in Settings and back to refresh collections manually.	无法读取系统语言。请在“设置”中切换语言后再切回，以手动刷新合集。		authored
+Collections cleared. PosterBoard will refresh automatically. Apply your wallpaper again.	合集已清除，PosterBoard 会自动刷新。请重新应用你的壁纸。		authored
+The language API could not be called.\nSystem language code: %@. In Settings, go to General → Language & Region, switch to another language, then switch back and wait a few minutes.	无法调用语言 API。\n系统语言代码：%@。请在“设置”中前往“通用 → 语言与地区”，切换到其他语言后再切回，并等待几分钟。		authored
+You can add up to %d videos.	最多可添加 %d 个视频。		authored
+The video could not be read.	无法读取该视频。		authored
+The video you imported is too long! Your video must be %d seconds or less.	导入的视频太长了！视频时长必须在 %d 秒以内。		authored
+Generating video %d of %d…	正在生成第 %d 个视频（共 %d 个）…		authored
+Frame %d of ~%d	第 %d 帧，共约 %d 帧		authored
+Saving wallpaper pack…	正在保存壁纸包…		authored
+Video Wallpaper %@	视频壁纸 %@		authored
+Applying…	正在应用…		authored
+Video wallpaper added. Open the wallpaper gallery to select it. If it does not appear, tap Clear Collections, then restart PosterBoard or respring.	视频壁纸已添加，请打开壁纸图库选择。若未出现，请点按“清除壁纸合集”，然后重新启动 PosterBoard 或执行注销。		authored
+Video wallpaper saved to Wallpaper Settings. Tap Apply on it when you're ready.	视频壁纸已保存到“壁纸设置”，准备好后点按该壁纸上的“应用”即可。		authored
+The pack was saved in Wallpaper Settings. Tap Apply on it after you Clear Collections, rather than creating it again.	壁纸包已保存在“壁纸设置”中。请先执行“清除壁纸合集”，再点按该壁纸包上的“应用”，无需重新创建。		authored
+Videos	视频		authored
+Turn up to %d short videos into a live wallpaper pack.	最多可将 %d 个短视频制作成动态壁纸包。		authored
+Clear Collections	清除壁纸合集		authored
+Clear Collections is Pocket Poster's Reset Collections: it re-applies your current system language so PosterBoard rebuilds its wallpaper collections. Use it when Apply fails because a file already exists, or new wallpapers don't show up. Restore Original removes only wallpapers GestaltX added and restores the first PosterBoard defaults backup.	“清除壁纸合集”是 Pocket Poster 的“重置合集”（Reset Collections）功能：它会重新应用你当前的语言，让 PosterBoard 重建壁纸合集。如果“应用”因文件已存在而失败，或新壁纸没有显示，可以使用此功能。“还原原始文件”只会移除 GestaltX 添加的壁纸，并恢复第一份 PosterBoard 默认备份。		authored
+Clear Collections?	清除壁纸合集？		authored
+GestaltX re-applies your current language (%@) so PosterBoard refreshes its collections. Existing wallpapers are kept; the screen may briefly refresh.	GestaltX 会重新应用你当前的语言（%@），让 PosterBoard 刷新合集。现有壁纸会保留，屏幕可能会短暂刷新。		authored
+Restore only wallpaper descriptors GestaltX added, and the first PosterBoard defaults backup. Force-close PosterBoard afterward.	仅还原 GestaltX 添加的壁纸描述文件，以及第一份 PosterBoard 默认备份。完成后请强制关闭 PosterBoard。		authored
+Classic pairing imported. Direct loopback (no VPN) is now active.	已导入经典配对，直连回环（无需 VPN）现已生效。		authored
+Imported pairing removed. Back to RemotePairing + VPN.	已移除导入的配对，恢复为 RemotePairing + VPN。		authored
+Classic lockdown pairing imported — direct loopback (no VPN) is active.	已导入经典 lockdown 配对——直连回环（无需 VPN）现已生效。		authored
+Remove Imported Pairing	移除导入的配对		authored
+Import Mac Pairing File	导入 Mac 配对文件		authored
+Direct Loopback (No VPN)	直连回环（无需 VPN）		authored
+Import the classic lockdown pairing record extracted on a Mac (/var/db/lockdown/<UDID>.plist). With it, GestaltX talks to lockdownd on this phone over the mapped-IPv6 loopback — no LocalDevVPN needed. Remove it to go back to RemotePairing + VPN.	导入在 Mac 上提取的经典 lockdown 配对记录（/var/db/lockdown/<UDID>.plist）。导入后，GestaltX 会通过映射的 IPv6 回环地址与本机 lockdownd 通信，无需 LocalDevVPN。移除后会恢复为 RemotePairing + VPN。		authored
+The write failed. The original file was left unchanged.	写入失败，原始文件保持不变。		authored
+Blocked on iOS 27.3 and later to protect LiveContainer's certificate and App Group data. Sign LiveContainer with an extra unused App Group, or install GestaltX standalone.	在 iOS 27.3 及更高版本上，为保护 LiveContainer 的证书与 App Group 数据，此操作已被阻止。请为 LiveContainer 额外签入一个未使用的 App Group，或单独安装 GestaltX。		authored
+MobileGestalt access was denied. Check the OS version, signing entitlements, and Session Log.	MobileGestalt 访问被拒绝。请检查系统版本、签名权限（entitlements）与“操作日志”。		authored
+The video wallpaper template is missing from this build.	此版本缺少视频壁纸模板。		authored
+The video is too long to convert into a wallpaper.	视频过长，无法转换为壁纸。		authored
+Pick short videos to turn into a live wallpaper. Each video becomes one wallpaper in a new pack, added to the wallpaper gallery without replacing your existing wallpapers.	选择短视频来制作动态壁纸。每个视频会成为新壁纸包中的一张壁纸，添加到壁纸图库，不会替换你现有的壁纸。		authored
+%.1f s	%.1f 秒		authored
+Loop Back and Forth	往返循环		authored
+Choose Videos	选择视频		authored
+Videos (%d/%d)	视频（%d/%d）		authored
+Up to %d videos, %d seconds or less each. Swipe a video to remove it.	最多 %d 个视频，每个不超过 %d 秒。滑动视频即可将其移除。		authored
+Ignore 12-Second Limit	忽略 12 秒限制		authored
+Allows videos up to %d seconds. Longer videos create much larger wallpapers and may fail to load in PosterBoard.	允许最长 %d 秒的视频。视频越长，壁纸体积越大，可能无法在 PosterBoard 中加载。		authored
+Create & Apply	创建并应用		authored
+Save to Wallpaper List	保存到壁纸列表		authored
+Videos are converted into frame-by-frame wallpapers (up to 30 fps). If a wallpaper does not appear, use Clear Collections in Wallpaper Settings.	视频会被逐帧转换为壁纸（最高 30 fps）。如果壁纸没有出现，请在“壁纸设置”中使用“清除壁纸合集”。		authored
+Failed to Import Video	导入视频失败		authored
+Facet	Facet	Facet	shell
+WeChat	微信	微信	shell
+All	全部	全部	shell
+WCLab	WCLab	WCLab	shell
+hotd0g	hotd0g	hotd0g	shell
+WeChat Lab	微信实验室	微信實驗室	shell
+Experiment Keys	实验开关	實驗開關	shell
+Lab Tools	实验工具	實驗工具	shell
+Edit WeChat's chat Easter eggs.	编辑微信聊天彩蛋。	編輯微信聊天彩蛋。	shell
+Restore backups from every Facet tool	还原 Facet 各工具的备份	還原 Facet 各工具的備份	shell
+Direct hosts	直连主机	直連主機	shell
+Could not reach the helper service: 	无法连接辅助服务：	無法連線輔助服務：	facet-gap
+No modifiable disclosure tone files were found.	未找到可修改的通话录音提示音文件。	找不到可修改的通話錄音提示音檔案。	facet-gap
+No pairing file, no computer and no jailbreak. A plain self-signed certificate is enough; the Siri entitlement is optional. Available features vary by iOS version, device and signing.	不需要配对文件、不用连电脑、不用越狱。普通自签名证书即可，Siri 权限为可选项。可用功能因 iOS 版本、设备与签名而异。	不需要配對檔案、不用連電腦、不用越獄。一般自簽名憑證即可，Siri 權限為選用項目。可用功能因 iOS 版本、裝置與簽名而異。	facet-gap
+Replaces the three call-recording disclosure tones with silence. The originals are backed up before the first change.	把三个通话录音提示音替换为静音。首次修改前会备份原始文件。	把三個通話錄音提示音替換成靜音。首次修改前會備份原始檔案。	facet-gap
+Safety check failed: invalid layout structure. Aborted without writing.	安全校验未通过：布局结构无效，已中止写入。	安全校驗未通過：版面結構無效，已中止寫入。	facet-gap
+Safety check failed: widget count mismatch. Aborted without writing.	安全校验未通过：小组件数量不一致，已中止写入。	安全校驗未通過：小工具數量不一致，已中止寫入。	facet-gap

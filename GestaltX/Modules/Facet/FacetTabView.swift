@@ -59,7 +59,9 @@ struct FacetTabView: View {
             // onDisappear covers a cover torn down without a binding update.
             .fullScreenCover(isPresented: $model.isRespringing) {
                 NeoSpringView()
-                    .onDisappear { model.isRespringing = false }
+                    .onDisappear {
+                        if model.isRespringing { model.isRespringing = false }
+                    }
             }
     }
 }
