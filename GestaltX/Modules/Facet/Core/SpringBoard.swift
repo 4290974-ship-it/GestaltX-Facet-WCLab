@@ -13,6 +13,7 @@
 
 import Foundation
 import SwiftUI
+import Combine
 
 /// One boolean preference switch. "On" means the key is present and true; "off"
 /// means the key is removed.

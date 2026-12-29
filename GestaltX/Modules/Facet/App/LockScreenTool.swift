@@ -2,6 +2,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
+import Combine
 
 @MainActor
 struct LockScreenTool: View {

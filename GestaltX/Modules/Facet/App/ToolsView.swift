@@ -10,6 +10,7 @@
 
 import SwiftUI
 import UIKit
+import Combine
 
 struct ToolsView: View {
     @EnvironmentObject private var model: AppModel

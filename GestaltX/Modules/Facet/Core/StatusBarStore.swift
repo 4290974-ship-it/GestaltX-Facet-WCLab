@@ -10,6 +10,7 @@
 //
 
 import Foundation
+import Combine
 
 enum StatusBarStoreError: LocalizedError {
     case lease(String)

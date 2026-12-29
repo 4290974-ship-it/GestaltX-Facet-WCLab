@@ -3,6 +3,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
+import Combine
 
 struct ShareURLItem: Identifiable {
     let id = UUID()

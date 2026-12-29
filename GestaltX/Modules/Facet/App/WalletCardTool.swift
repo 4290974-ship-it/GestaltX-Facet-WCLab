@@ -7,6 +7,7 @@
 import SwiftUI
 import PhotosUI
 import UIKit
+import Combine
 
 struct WalletCardTool: View {
     @EnvironmentObject private var model: AppModel

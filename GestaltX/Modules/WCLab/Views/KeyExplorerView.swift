@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 huamidev
 import SwiftUI
+import Combine
 
 struct KeyExplorerView: View {
     @EnvironmentObject private var store: WCLabStore

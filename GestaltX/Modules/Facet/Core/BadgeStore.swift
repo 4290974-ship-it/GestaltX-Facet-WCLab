@@ -8,6 +8,7 @@
 import Foundation
 import SQLite3
 import SwiftUI
+import Combine
 
 enum BadgeError: LocalizedError {
     case access(String)

@@ -5,6 +5,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct BadgeTool: View {
     @EnvironmentObject private var model: BadgeModel

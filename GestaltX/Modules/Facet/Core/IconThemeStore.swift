@@ -9,6 +9,7 @@
 import Foundation
 import UIKit
 import Darwin
+import Combine
 
 enum IconThemeError: LocalizedError {
     case invalidInput(String)

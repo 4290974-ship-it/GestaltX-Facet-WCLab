@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct StatusBarTool: View {
     @EnvironmentObject private var model: StatusBarModel

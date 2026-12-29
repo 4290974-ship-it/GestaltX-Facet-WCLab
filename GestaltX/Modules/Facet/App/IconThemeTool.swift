@@ -7,6 +7,7 @@
 import SwiftUI
 import PhotosUI
 import UIKit
+import Combine
 
 struct IconThemeTool: View {
     @EnvironmentObject private var model: IconThemeModel

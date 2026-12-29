@@ -6,6 +6,7 @@
 import Foundation
 import SwiftUI
 import UIKit
+import Combine
 
 final class LineCollector: @unchecked Sendable {
     private let lock = NSLock()

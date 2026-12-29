@@ -4,6 +4,7 @@ import SwiftUI
 import ImageIO
 import UIKit
 import UniformTypeIdentifiers
+import Combine
 
 struct IconImport: Identifiable {
     let id: String

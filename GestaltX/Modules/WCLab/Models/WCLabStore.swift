@@ -2,6 +2,7 @@
 // Copyright (C) 2026 huamidev
 import Foundation
 import SwiftUI
+import Combine
 
 @MainActor
 final class WCLabStore: ObservableObject {

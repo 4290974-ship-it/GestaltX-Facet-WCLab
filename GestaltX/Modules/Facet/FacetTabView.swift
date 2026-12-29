@@ -20,6 +20,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct FacetTabView: View {
     @StateObject private var model = AppModel()

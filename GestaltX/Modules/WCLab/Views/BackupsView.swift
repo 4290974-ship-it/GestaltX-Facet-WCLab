@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 huamidev
 import SwiftUI
+import Combine
 
 /// Backups of WeChat's `mmexpt` cache (not GestaltX's device backups).
 /// Renamed from WCLab's `BackupsView` to avoid colliding with GestaltX's own.

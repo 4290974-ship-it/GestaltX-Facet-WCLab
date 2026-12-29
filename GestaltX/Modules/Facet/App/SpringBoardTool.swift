@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct SpringBoardTool: View {
     @EnvironmentObject private var model: SpringBoardModel

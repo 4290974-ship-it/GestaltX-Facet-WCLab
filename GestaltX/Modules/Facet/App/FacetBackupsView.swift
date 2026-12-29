@@ -14,6 +14,7 @@
 
 import SwiftUI
 import UIKit
+import Combine
 
 struct FacetBackupsView: View {
     @EnvironmentObject private var model: AppModel

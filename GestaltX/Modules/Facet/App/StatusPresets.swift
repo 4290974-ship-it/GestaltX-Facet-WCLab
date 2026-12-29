@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Presets edit the same draft as the individual switches. Apply remains explicit.
 import SwiftUI
+import Combine
 
 struct StatusPresets: View {
     @EnvironmentObject private var model: StatusBarModel

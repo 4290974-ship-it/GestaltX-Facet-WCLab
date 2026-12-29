@@ -2,6 +2,7 @@
 // Exchange editable values only. Imported drafts never invoke the device write path.
 import SwiftUI
 import UniformTypeIdentifiers
+import Combine
 
 private struct SettingsFile: FileDocument {
     static var readableContentTypes: [UTType] { [.json] }
