@@ -97,3 +97,22 @@ Large	大	大	dialer-size
 Custom	自定义	自訂	dialer-size
 Restore the Phone dialer keys to their original look? You'll lose both what you're currently editing and what you've already set inside of the Phone app.	要把“电话”拨号按键恢复成原始外观吗？当前正在编辑的内容和已在“电话”App 中生效的设置都会丢失。	要將「電話」撥號按鍵還原成原始外觀嗎？目前正在編輯的內容和已在「電話」App 中生效的設定都會遺失。	dialer-message
 For changes to take effect, open the Phone app and change the appearance until your custom keys show up. You can also restart your device. Do NOT force kill the Phone app!	要让更改生效，请打开“电话”App 并切换外观，直到自定义按键出现。也可以重启设备。请不要强制关闭“电话”App！	若要讓變更生效，請開啟「電話」App 並切換外觀，直到自訂按鍵出現。也可以重新啟動裝置。請不要強制關閉「電話」App！	dialer-message
+Cache Cleaner	缓存清理	快取清理	cache-cleaner
+Scan Caches	扫描缓存	掃描快取	cache-cleaner
+Preparing access…	正在准备访问权限…	正在準備存取權限…	cache-cleaner
+Reading app list…	正在读取应用列表…	正在讀取應用程式列表…	cache-cleaner
+Scanning caches…	正在扫描缓存…	正在掃描快取…	cache-cleaner
+Cleaning caches…	正在清理缓存…	正在清理快取…	cache-cleaner
+Deselect All	取消全选	取消全選	cache-cleaner
+Reclaimable	可释放	可釋放	cache-cleaner
+Only apps with at least 64 KB in Library/Caches and tmp are listed.	仅列出 Library/Caches 和 tmp 占用至少 64 KB 的应用。	僅列出 Library/Caches 和 tmp 佔用至少 64 KB 的應用程式。	cache-cleaner
+Cleaning removes Library/Caches and tmp for the selected apps. Some apps keep offline content there (music, maps, downloads) and may need to download it again. This cannot be undone.	清理会删除所选应用的 Library/Caches 和 tmp 内容。部分 App 会在其中保存离线内容（音乐、地图、下载），清理后可能需要重新下载。此操作不可撤销。	清理會刪除所選應用程式的 Library/Caches 和 tmp 內容。部分 App 會在其中儲存離線內容（音樂、地圖、下載），清理後可能需要重新下載。此操作無法復原。	cache-cleaner
+Clean selected caches?	清理所选缓存？	清理所選快取？	cache-cleaner
+Caches cleaned.	缓存已清理。	快取已清理。	cache-cleaner
+Some caches could not be removed. Rescan before retrying.	部分缓存未能删除，请重新扫描后重试。	部分快取未能刪除，請重新掃描後重試。	cache-cleaner
+No cache data to clean.	没有可清理的缓存数据。	沒有可清理的快取資料。	cache-cleaner
+Access to app containers is unavailable. Open the Home tab and tap Read; make sure hotd0g works. After a reboot, set a local carrier in About → hotd0g.	无法访问应用容器。请先在首页点“读取”并确认 hotd0g 可用；若刚重启，请在“关于 → hotd0g 本地载体”设置本地载体。	無法存取應用程式容器。請先在首頁點「讀取」並確認 hotd0g 可用；若剛重新啟動，請在「關於 → hotd0g 本機載體」設定本機載體。	cache-cleaner
+Could not list app containers. Try again after reading.	无法列出应用容器，请在读取后重试。	無法列出應用程式容器，請在讀取後重試。	cache-cleaner
+Freed	已释放	已釋放	cache-cleaner
+Clean	清理	清理	cache-cleaner
+Clean Selected	清理所选	清理所選	cache-cleaner

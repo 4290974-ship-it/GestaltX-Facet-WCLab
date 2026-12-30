@@ -16,5 +16,11 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSString *)applicationContainerForIdentifier:(NSString *)identifier hint:(nullable NSString *)hint NS_SWIFT_NAME(applicationContainer(for:hint:));
 + (nullable NSString *)resolveDataContainerForIdentifier:(NSString *)identifier NS_SWIFT_NAME(resolveDataContainer(for:));
 + (NSDictionary<NSString *,NSString *> *)applicationGroupContainersForIdentifier:(NSString *)identifier NS_SWIFT_NAME(applicationGroupContainers(for:));
+/// Reads the container-manager identity xattr (the owning bundle ID) of a data
+/// container. Used by the cache cleaner to label app containers.
++ (nullable NSString *)containerIdentityForPath:(NSString *)path NS_SWIFT_NAME(containerIdentity(for:));
+/// Localized LaunchServices display names keyed by bundle ID. Used by the cache
+/// cleaner for app rows; call it off the main thread on a device.
++ (NSDictionary<NSString *,NSString *> *)applicationDisplayNames;
 @end
 NS_ASSUME_NONNULL_END

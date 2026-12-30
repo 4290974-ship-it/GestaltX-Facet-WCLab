@@ -399,6 +399,9 @@ struct ContentView: View {
                 NavigationLink { DialerThemerView() } label: {
                     Label(L("Dialer Themer"), systemImage: "circle.grid.3x3")
                 }.disabled(model.isBusy)
+                NavigationLink { CacheCleanerView() } label: {
+                    Label(L("Cache Cleaner"), systemImage: "internaldrive")
+                }
             }
             Section(L("Actions")) {
                 if model.snapshot?.source == .local && model.snapshot?.ownershipVerified == true {

@@ -5,7 +5,7 @@ Tracked sources (all inside this repository):
   * localization/<locale>.json: the 9 non-English locales for the base catalog
     (zh-Hant-TW, zh-Hant-HK, vi, ru, fa, ko, es, ja, tr). Existing base translations
     always win and are never dropped.
-  * localization/extra_keys.tsv: 96 supplemental keys (the 73 GestaltX keys that were
+  * localization/extra_keys.tsv: 115 supplemental keys (the 73 GestaltX keys that were
     used but untranslated, merged-shell labels, Facet English gaps, ...), key -> zh-Hans
     and optional zh-Hant. zh-Hans is mandatory. Escapes: \\n newline, \\t tab, \\\\ backslash.
   * localization/modules/facet.json: the full Facet 0.2.6 catalog (en/zh-Hans/zh-Hant).

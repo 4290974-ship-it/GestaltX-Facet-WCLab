@@ -476,6 +476,32 @@ static int64_t GXAcquireViaWorseQuery(NSString *path) {
     return handle;
 }
 
++ (NSString *)containerIdentityForPath:(NSString *)path {
+    if (!GXApplicationPath(path)) return nil;
+    return GXContainerIdentity(path);
+}
+
++ (NSDictionary<NSString *,NSString *> *)applicationDisplayNames {
+    NSMutableDictionary<NSString *,NSString *> *names = NSMutableDictionary.new;
+    dlopen("/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices", RTLD_NOW | RTLD_LOCAL);
+    Class workspace = NSClassFromString(@"LSApplicationWorkspace");
+    id service = [workspace respondsToSelector:@selector(defaultWorkspace)] ? [workspace defaultWorkspace] : nil;
+    NSArray *applications = @[];
+    @try {
+        if ([service respondsToSelector:@selector(allApplications)]) applications = [service allApplications] ?: @[];
+    } @catch (NSException *exception) {
+        applications = @[];
+    }
+    for (id app in applications) {
+        if (![app respondsToSelector:@selector(bundleIdentifier)]) continue;
+        NSString *identifier = [app bundleIdentifier];
+        if (!GXLaunchIdentifier(identifier)) continue;
+        NSString *name = [app respondsToSelector:@selector(localizedName)] ? [app localizedName] : nil;
+        if (name.length) names[identifier] = name;
+    }
+    return [names copy];
+}
+
 + (int64_t)acquirePath:(NSString *)path {
     if ([GXSandboxToken hasTokenCoverageForPath:path]) {
         return GXSandboxTokenLeaseHandle;
