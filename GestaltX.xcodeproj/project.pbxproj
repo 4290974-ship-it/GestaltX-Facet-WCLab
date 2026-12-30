@@ -19,6 +19,13 @@
 		C0E60E90A46F41C928987332 /* SharedAppGroups.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4CE69FA6A4B81D2287B60D1 /* SharedAppGroups.swift */; };
 		D57FEACAB810D3AA8EDA8E33 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 650DA52892F36D0BD4701C9E /* Foundation.framework */; };
 		A1C0DE000000000000000001 /* GXDeviceConsole.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1C0DE000000000000000002 /* GXDeviceConsole.xcframework */; };
+		FA000000000000000000010A /* FacetWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000102 /* FacetWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FA0000000000000000000117 /* BadgeIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA000000000000000000010C /* BadgeIntents.swift */; };
+		FA0000000000000000000118 /* FacetWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA000000000000000000010D /* FacetWidgets.swift */; };
+		FA0000000000000000000119 /* BadgeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000111 /* BadgeStore.swift */; };
+		FA000000000000000000011A /* Hotd0g.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000112 /* Hotd0g.swift */; };
+		FA000000000000000000011B /* Hotd0gShim.m in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000113 /* Hotd0gShim.m */; };
+		FA000000000000000000011F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C4D44512A7F31C4F05AD18C7 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -28,6 +35,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = E14645B6DD100C2080D40483;
 			remoteInfo = GestaltXShare;
+		};
+		FA0000000000000000000109 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3657C2D1303730E800908AE2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FA0000000000000000000101;
+			remoteInfo = FacetWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -39,6 +53,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				2A78BFEA3F79682B43C6174D /* GestaltXShare.appex in Embed App Extensions */,
+				FA000000000000000000010A /* FacetWidgets.appex in Embed App Extensions */,
 			);
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -61,6 +76,15 @@
 		D8F975A2C87AA5E090A58F7F /* GXEntitlementsReader.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = GXEntitlementsReader.h; path = ../GestaltX/GXEntitlementsReader.h; sourceTree = "<group>"; };
 		E1681AAB87AE6E250D09FCD4 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1C0DE000000000000000002 /* GXDeviceConsole.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Native/DeviceConsole/build/GXDeviceConsole.xcframework; sourceTree = SOURCE_ROOT; };
+		FA0000000000000000000102 /* FacetWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FacetWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA000000000000000000010C /* BadgeIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BadgeIntents.swift; sourceTree = "<group>"; };
+		FA000000000000000000010D /* FacetWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FacetWidgets.swift; sourceTree = "<group>"; };
+		FA000000000000000000010E /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FA000000000000000000010F /* FacetWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = FacetWidgets.entitlements; sourceTree = "<group>"; };
+		FA0000000000000000000110 /* WidgetBridge.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = WidgetBridge.h; sourceTree = "<group>"; };
+		FA0000000000000000000111 /* BadgeStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BadgeStore.swift; path = ../GestaltX/Modules/Facet/Core/BadgeStore.swift; sourceTree = "<group>"; };
+		FA0000000000000000000112 /* Hotd0g.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Hotd0g.swift; path = ../GestaltX/Modules/Facet/Core/Hotd0g.swift; sourceTree = "<group>"; };
+		FA0000000000000000000113 /* Hotd0gShim.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = Hotd0gShim.m; path = ../GestaltX/Modules/Facet/Access/Hotd0gShim.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -124,6 +148,7 @@
 				04235207F8C07749339C8AFE /* Frameworks */,
 				114E4B0927714FB5809477BA /* Shared */,
 				549A67A15B582DE039CCAEE7 /* ShareExtension */,
+				FA000000000000000000010B /* FacetWidgets */,
 				D0ECEAEAA02D01A984128CA5 /* Configuration */,
 				A1C0DE000000000000000002 /* GXDeviceConsole.xcframework */,
 			);
@@ -134,6 +159,7 @@
 			children = (
 				3657C2D9303730E800908AE2 /* GestaltX.app */,
 				9EABFACA1DBDA148BE33107B /* GestaltXShare.appex */,
+				FA0000000000000000000102 /* FacetWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -149,6 +175,22 @@
 			);
 			name = ShareExtension;
 			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		FA000000000000000000010B /* FacetWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				FA000000000000000000010C /* BadgeIntents.swift */,
+				FA000000000000000000010D /* FacetWidgets.swift */,
+				FA0000000000000000000111 /* BadgeStore.swift */,
+				FA0000000000000000000112 /* Hotd0g.swift */,
+				FA0000000000000000000113 /* Hotd0gShim.m */,
+				FA0000000000000000000110 /* WidgetBridge.h */,
+				FA000000000000000000010E /* Info.plist */,
+				FA000000000000000000010F /* FacetWidgets.entitlements */,
+			);
+			name = FacetWidgets;
+			path = FacetWidgets;
 			sourceTree = "<group>";
 		};
 		7FF6AC4315CCDDE91C0CE537 /* iOS */ = {
@@ -184,6 +226,7 @@
 			);
 			dependencies = (
 				207B17830B74CE408FA240C3 /* PBXTargetDependency */,
+				FA0000000000000000000108 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				3657C2DB303730E800908AE2 /* GestaltX */,
@@ -209,6 +252,22 @@
 			name = GestaltXShare;
 			productName = GestaltXShare;
 			productReference = 9EABFACA1DBDA148BE33107B /* GestaltXShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		FA0000000000000000000101 /* FacetWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FA0000000000000000000103 /* Build configuration list for PBXNativeTarget "FacetWidgets" */;
+			buildPhases = (
+				FA0000000000000000000106 /* Sources */,
+				FA0000000000000000000107 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FacetWidgets;
+			productName = FacetWidgets;
+			productReference = FA0000000000000000000102 /* FacetWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -237,6 +296,9 @@
 								enabled = 1;
 							};
 						};
+					};
+					FA0000000000000000000101 = {
+						CreatedOnToolsVersion = 27.0;
 					};
 				};
 			};
@@ -267,6 +329,7 @@
 			targets = (
 				3657C2D8303730E800908AE2 /* GestaltX */,
 				E14645B6DD100C2080D40483 /* GestaltXShare */,
+				FA0000000000000000000101 /* FacetWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -284,6 +347,14 @@
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
+		};
+		FA0000000000000000000107 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FA000000000000000000011F /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
@@ -307,6 +378,18 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FA0000000000000000000106 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FA0000000000000000000117 /* BadgeIntents.swift in Sources */,
+				FA0000000000000000000118 /* FacetWidgets.swift in Sources */,
+				FA0000000000000000000119 /* BadgeStore.swift in Sources */,
+				FA000000000000000000011A /* Hotd0g.swift in Sources */,
+				FA000000000000000000011B /* Hotd0gShim.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -315,6 +398,12 @@
 			name = GestaltXShare;
 			target = E14645B6DD100C2080D40483 /* GestaltXShare */;
 			targetProxy = F569702176BDA756E86027C5 /* PBXContainerItemProxy */;
+		};
+		FA0000000000000000000108 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = FacetWidgets;
+			target = FA0000000000000000000101 /* FacetWidgets */;
+			targetProxy = FA0000000000000000000109 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -455,7 +544,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = GestaltX/GestaltX.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12230127;
+				CURRENT_PROJECT_VERSION = 12230128;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -504,7 +593,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = GestaltX/GestaltX.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12230127;
+				CURRENT_PROJECT_VERSION = 12230128;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -552,7 +641,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = ShareExtension/GestaltXShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12230127;
+				CURRENT_PROJECT_VERSION = 12230128;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
@@ -585,7 +674,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = ShareExtension/GestaltXShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12230127;
+				CURRENT_PROJECT_VERSION = 12230128;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
@@ -608,6 +697,71 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		FA0000000000000000000104 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FacetWidgets/FacetWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12230128;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FacetWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.huami.gestultx.FacetWidgets;
+				PRODUCT_NAME = FacetWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = WIDGET_EXTENSION;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = FacetWidgets/WidgetBridge.h;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FA0000000000000000000105 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FacetWidgets/FacetWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12230128;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FacetWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.huami.gestultx.FacetWidgets;
+				PRODUCT_NAME = FacetWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = WIDGET_EXTENSION;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = FacetWidgets/WidgetBridge.h;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
@@ -633,6 +787,15 @@
 			buildConfigurations = (
 				55314E5C02E742C20887DADE /* Release */,
 				763BA09F7468BF8BA39CFCD2 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FA0000000000000000000103 /* Build configuration list for PBXNativeTarget "FacetWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA0000000000000000000105 /* Release */,
+				FA0000000000000000000104 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build GestaltX and package an ad-hoc signed IPA with the entitlements of the
-# app and its share extension embedded. Re-signing tools such as AltStore and
+# app and its share extension embedded (the widget extension has no App Group).
+# Re-signing tools such as AltStore and
 # SideStore read the entitlements from the existing signature to decide which
 # App Groups to register, so an unsigned IPA ends up without an App Group.
 #
@@ -32,7 +33,7 @@ if [[ -f scripts/generate_localization.py ]]; then
   python3 scripts/generate_localization.py
 fi
 
-# Building the app target also builds the embedded share extension
+# Building the app target also builds the embedded share and widget extensions
 xcodebuild -quiet \
   -project GestaltX.xcodeproj \
   -target GestaltX \
@@ -51,6 +52,7 @@ mkdir -p "$stage/Payload" "$out"
 cp -R "$root/build/Release-iphoneos/GestaltX.app" "$stage/Payload/"
 app="$stage/Payload/GestaltX.app"
 appex="$app/PlugIns/GestaltXShare.appex"
+widget="$app/PlugIns/FacetWidgets.appex"
 
 echo "==> Signing with entitlements"
 # Sign nested code from the inside out: frameworks and dylibs, then the
@@ -65,8 +67,15 @@ if [[ -d "$appex" ]]; then
   codesign -f -s - --entitlements ShareExtension/GestaltXShare.entitlements "$appex"
   bundles+=("$appex")
 fi
+if [[ -d "$widget" ]]; then
+  codesign -f -s - "$widget"
+fi
 codesign -f -s - --entitlements GestaltX/GestaltX.entitlements "$app"
 bundles+=("$app")
+
+if [[ -d "$widget" ]]; then
+  codesign --verify --strict "$widget"
+fi
 
 # Check the actual embedded signature, not just the entitlement source files.
 python3 - "${bundles[@]}" <<'VERIFY_ENTITLEMENTS'
