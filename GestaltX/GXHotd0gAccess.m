@@ -631,6 +631,55 @@ static NSInteger gCarrierState;   // 0 untried, 1 ready, 2 failed
 /// Placeholder for the HMAC prefix hotd0g proves the resolving path never validates.
 static NSString *const GXHDSyntheticBlob = @"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 
+static NSString *const GXHDCarrierDefaultsKey = @"GXHotdogCarrierBookmark.v1";
+static NSString *const GXHDLocalProvider = @"com.apple.FileProvider.LocalStorage";
+
+/// The FileProvider identifier is fp:/<opaque blob>/<provider>//<item>. The blob is
+/// base64 and can itself contain "/", so split at the last "/com." provider marker
+/// instead of taking the second "/"-separated component (which truncates some blobs).
+static NSString *GXHDFileProviderBlob(NSString *identifier, NSString **outProvider) {
+    if (![identifier isKindOfClass:NSString.class] || ![identifier hasPrefix:@"fp:/"] ||
+        identifier.length <= 4) return nil;
+    NSRange search = NSMakeRange(4, identifier.length - 4);
+    NSRange providerRange = [identifier rangeOfString:@"/com." options:NSBackwardsSearch range:search];
+    if (providerRange.location == NSNotFound || providerRange.location <= 4) return nil;
+    NSString *blob = [identifier substringWithRange:NSMakeRange(4, providerRange.location - 4)];
+    if (!blob.length) return nil;
+    if (outProvider) {
+        NSString *rest = [identifier substringFromIndex:providerRange.location + 1];
+        NSRange end = [rest rangeOfString:@"/"];
+        *outProvider = end.location == NSNotFound ? rest : [rest substringToIndex:end.location];
+    }
+    return blob;
+}
+
+/// Validates a bookmark and returns its real FileProvider blob and provider. A plain
+/// bookmark (created for an app's private folder that is not shared in Files) has no
+/// 0x2070 record and is reported as synthetic by the caller.
+static BOOL GXHDFileProviderFromBookmark(NSData *bookmark, NSString **outBlob, NSString **outProvider) {
+    if (!bookmark.length) return NO;
+    NSData *record = GXHDRecordFor(bookmark, 0x2070);
+    if (!record.length) return NO;
+    NSString *identifier = [[NSString alloc] initWithData:record encoding:NSUTF8StringEncoding];
+    NSString *blob = GXHDFileProviderBlob(identifier, outProvider);
+    if (!blob.length) return NO;
+    if (outBlob) *outBlob = blob;
+    return YES;
+}
+
+static NSData *GXHDSavedCarrierBookmark(void) {
+    id value = [[NSUserDefaults standardUserDefaults] objectForKey:GXHDCarrierDefaultsKey];
+    return [value isKindOfClass:NSData.class] ? value : nil;
+}
+
+static void GXHDSaveCarrierBookmark(NSData *bookmark) {
+    if (!bookmark.length) return;
+    NSData *existing = GXHDSavedCarrierBookmark();
+    if (existing.length && [existing isEqualToData:bookmark]) return;
+    [[NSUserDefaults standardUserDefaults] setObject:bookmark forKey:GXHDCarrierDefaultsKey];
+    GXHLog(@"carrier: saved a real FileProvider bookmark for future launches");
+}
+
 /// Every anchor GestaltX can bookmark, in preference order. The first candidate that
 /// resolves wins, so a reachable iCloud Drive bookmark is used exactly like upstream
 /// hotd0g does while the app's own container keeps the route App Group independent.
@@ -647,6 +696,23 @@ static BOOL GXHDCarriersLocked(void) {
     if (access(caches.fileSystemRepresentation, F_OK) == 0) [anchors addObject:caches];
 
     NSMutableArray<NSDictionary *> *candidates = [NSMutableArray array];
+
+    // A bookmark saved from an earlier run (for example the app's own Files-shared
+    // Documents folder, or a folder picked once by the user) survives a reboot and
+    // works without iCloud Drive. Try it before anything that needs CloudDocs.
+    NSData *saved = GXHDSavedCarrierBookmark();
+    if (saved.length) {
+        NSString *savedBlob = nil;
+        NSString *savedProvider = nil;
+        if (GXHDFileProviderFromBookmark(saved, &savedBlob, &savedProvider)) {
+            [candidates addObject:@{@"anchor": @"saved", @"bookmark": saved, @"blob": savedBlob,
+                                    @"realBlob": @YES, @"provider": savedProvider ?: @""}];
+            GXHLog(@"carrier candidate: saved bookmark blob=real provider=%@", savedProvider ?: @"?");
+        } else {
+            [[NSUserDefaults standardUserDefaults] removeObjectForKey:GXHDCarrierDefaultsKey];
+            GXHLog(@"carrier: discarded saved bookmark without a FileProvider identifier");
+        }
+    }
 
     // blobswap's step: bookmark Mobile Documents, let the daemon resolve it, consume the
     // scope, and only then bookmark com~apple~CloudDocs. The CloudDocs bookmark carries a
@@ -676,15 +742,14 @@ static BOOL GXHDCarriersLocked(void) {
                                                                  relativeToURL:nil
                                                                          error:NULL];
     if (cloudBookmark.length) {
-        NSData *record = GXHDRecordFor(cloudBookmark, 0x2070);
-        NSArray<NSString *> *parts = record.length
-            ? [[[NSString alloc] initWithData:record encoding:NSUTF8StringEncoding] componentsSeparatedByString:@"/"]
-            : nil;
-        if (parts.count >= 2 && parts[1].length) {
-            [candidates addObject:@{@"anchor": cloudPath, @"bookmark": cloudBookmark, @"blob": parts[1],
-                                    @"realBlob": @YES}];
-            GXHLog(@"carrier candidate: %@ bookmark=%luB blob=real", cloudPath,
-                   (unsigned long)cloudBookmark.length);
+        NSString *cloudBlob = nil;
+        NSString *cloudProvider = nil;
+        if (GXHDFileProviderFromBookmark(cloudBookmark, &cloudBlob, &cloudProvider)) {
+            [candidates addObject:@{@"anchor": cloudPath, @"bookmark": cloudBookmark, @"blob": cloudBlob,
+                                    @"realBlob": @YES, @"provider": cloudProvider ?: @""}];
+            GXHLog(@"carrier candidate: %@ bookmark=%luB blob=real provider=%@", cloudPath,
+                   (unsigned long)cloudBookmark.length, cloudProvider ?: @"?");
+            if (!GXHDSavedCarrierBookmark().length) GXHDSaveCarrierBookmark(cloudBookmark);
         }
     }
 
@@ -695,17 +760,22 @@ static BOOL GXHDCarriersLocked(void) {
                                                                  relativeToURL:nil
                                                                          error:&error];
         if (!bookmark.length) continue;
-        NSString *blob = GXHDSyntheticBlob;
-        NSData *record = GXHDRecordFor(bookmark, 0x2070);
-        if (record.length) {
-            NSString *identifier = [[NSString alloc] initWithData:record encoding:NSUTF8StringEncoding];
-            NSArray<NSString *> *parts = [identifier componentsSeparatedByString:@"/"];
-            if (parts.count >= 2 && parts[1].length) blob = parts[1];
-        }
+        NSString *blob = nil;
+        NSString *provider = nil;
+        BOOL real = GXHDFileProviderFromBookmark(bookmark, &blob, &provider);
+        if (!real) blob = GXHDSyntheticBlob;
         [candidates addObject:@{@"anchor": anchor, @"bookmark": bookmark, @"blob": blob,
-                                @"realBlob": @(record.length > 0)}];
-        GXHLog(@"carrier candidate: %@ bookmark=%luB blob=%@", anchor, (unsigned long)bookmark.length,
-               record.length ? @"real" : @"synthetic");
+                                @"realBlob": @(real), @"provider": provider ?: @""}];
+        GXHLog(@"carrier candidate: %@ bookmark=%luB blob=%@ provider=%@", anchor,
+               (unsigned long)bookmark.length, real ? @"real" : @"synthetic", provider ?: @"-");
+        // GestaltX's Documents is shared in Files (UIFileSharingEnabled), so its
+        // bookmark carries a LocalStorage identifier. Keep it: unlike CloudDocs it
+        // does not need iCloud Drive after a reboot. A user-picked folder is saved
+        // by setLocalCarrierFolder: instead.
+        if (real && [provider isEqualToString:GXHDLocalProvider]) {
+            GXHDSaveCarrierBookmark(bookmark);
+            GXHLog(@"carrier: local FileProvider bookmark saved for reboot");
+        }
     }
     gCarrierCandidates = candidates;
     gCarrierState = candidates.count ? 1 : 2;
@@ -816,6 +886,39 @@ static NSNumber *GXHDInodeForPath(NSString *path) {
     gNextRetry = nil;
     atomic_store(&gInterrupted, false);
     [lock unlock];
+}
+
++ (BOOL)setLocalCarrierFolder:(NSURL *)url {
+    if (![url isKindOfClass:NSURL.class] || !url.isFileURL) return NO;
+    BOOL scoped = [url startAccessingSecurityScopedResource];
+    NSError *error = nil;
+    NSData *bookmark = [[NSURL fileURLWithPath:url.path] bookmarkDataWithOptions:0
+                                            includingResourceValuesForKeys:nil
+                                                             relativeToURL:nil
+                                                                     error:&error];
+    if (scoped) [url stopAccessingSecurityScopedResource];
+    if (!bookmark.length) {
+        GXHLog(@"local carrier: bookmark failed for %@: %@", url.lastPathComponent,
+               error.localizedDescription ?: @"unknown");
+        return NO;
+    }
+    NSString *blob = nil;
+    NSString *provider = nil;
+    if (!GXHDFileProviderFromBookmark(bookmark, &blob, &provider)) {
+        GXHLog(@"local carrier: %@ has no FileProvider identifier (choose a folder under On My iPhone)",
+               url.lastPathComponent);
+        return NO;
+    }
+    GXHDSaveCarrierBookmark(bookmark);
+    NSLock *lock = GXHDLock();
+    [lock lock];
+    gCarrierState = 0;
+    gCarrierCandidates = nil;
+    gNextRetry = nil;
+    [lock unlock];
+    GXHLog(@"local carrier: saved %@ provider=%@ bookmark=%luB",
+           url.lastPathComponent, provider ?: @"?", (unsigned long)bookmark.length);
+    return YES;
 }
 
 + (NSString *)plannedRouteForPath:(NSString *)path {

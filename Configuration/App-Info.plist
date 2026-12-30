@@ -43,6 +43,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>UIFileSharingEnabled</key>
+	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>UTExportedTypeDeclarations</key>
@@ -92,7 +94,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos for Wallet card artwork, app icons, wallpapers and AI desktop organization.</string>
 	<key>GXMergeBuild</key>
-	<string>Facet 0.2.6 + WCLab 2.0.5 + 27.3.1-lockscreen-write-fallback-test</string>
+	<string>Facet 0.2.6 + WCLab 2.0.5 + 27.3.1-auto-carrier-lockscreen-test</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>GestaltX pairs with this device over the local network to read which app plays each notification sound. Capture only runs when you start it.</string>
 	<key>NSBonjourServices</key>

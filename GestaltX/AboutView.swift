@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 huamidev
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct AboutView: View {
     @EnvironmentObject private var model: GestaltManager
+    @State private var showCarrierPicker = false
+    @State private var carrierMessage: String?
+
     var body: some View {
         List {
             Section {
@@ -40,6 +44,25 @@ struct AboutView: View {
             } footer: {
                 Text(L("Auto picks the route that works on this OS and falls back when needed. Manual modes use only the selected exploit. Log entries are tagged with the exploit actually used."))
             }
+            Section {
+                Button {
+                    showCarrierPicker = true
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "folder.badge.plus")
+                        Text(verbatim: "选择本地载体文件夹")
+                    }
+                }
+                if let carrierMessage {
+                    Text(verbatim: carrierMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text(verbatim: "hotd0g 本地载体")
+            } footer: {
+                Text(verbatim: "只需设置一次。请在“文件”App 的“我的 iPhone”里选一个文件夹（建议先新建一个 GestaltX 文件夹）。选中的文件夹不会被读取，只保存它的 FileProvider 书签；之后即使重启手机或关闭 iCloud 云盘，GestaltX 也会优先使用这个书签。")
+            }
             Section(L("Special Thanks")) {
                 Link(destination: URL(string: "https://github.com/huami1314/splork")!) {
                     HStack(spacing: 12) {
@@ -74,6 +97,23 @@ struct AboutView: View {
         .listSectionSpacing(20)
         .safeAreaPadding(.bottom, 20)
         .navigationTitle(L("About"))
+        .fileImporter(isPresented: $showCarrierPicker, allowedContentTypes: [.folder],
+                      allowsMultipleSelection: false) { result in
+            switch result {
+            case .success(let urls):
+                guard let url = urls.first else {
+                    carrierMessage = "没有选择文件夹。"
+                    return
+                }
+                if GXHotd0gAccess.setLocalCarrierFolder(url) {
+                    carrierMessage = "已保存本地载体。请重新点一次“读取”；之后重启手机也会自动使用它。"
+                } else {
+                    carrierMessage = "这个文件夹没有可用的 FileProvider 标识。请在“文件”App 的“我的 iPhone”下新建或选择一个文件夹（例如“GestaltX”）。"
+                }
+            case .failure(let error):
+                carrierMessage = "选择失败：" + error.localizedDescription
+            }
+        }
     }
 
     private var aboutFooter: some View {

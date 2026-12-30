@@ -64,6 +64,14 @@ NSString *GXAccessRouteName(GXAccessRoute route);
 + (BOOL)available;
 + (void)reset;
 
+/// Save a real FileProvider bookmark from a folder the user picked (for example
+/// any folder under "On My iPhone"). The bookmark is persisted and tried first
+/// on every future launch, so hotd0g still works after a reboot without iCloud
+/// Drive. Only the bookmark and its opaque FileProvider prefix are kept; the
+/// folder itself is not read. Returns NO when the folder has no FileProvider
+/// identifier (a plain private folder cannot serve as a carrier).
++ (BOOL)setLocalCarrierFolder:(NSURL *)url;
+
 /// Consume a scope for `path`. Returns a sandbox extension handle (>= 0) or GXHotd0gError.
 + (int64_t)acquirePath:(NSString *)path;
 /// Resolve a plain bookmark of `path` through siriactionsd (ungated method). Used
