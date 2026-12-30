@@ -5,7 +5,7 @@ Tracked sources (all inside this repository):
   * localization/<locale>.json: the 9 non-English locales for the base catalog
     (zh-Hant-TW, zh-Hant-HK, vi, ru, fa, ko, es, ja, tr). Existing base translations
     always win and are never dropped.
-  * localization/extra_keys.tsv: 90 supplemental keys (the 73 GestaltX keys that were
+  * localization/extra_keys.tsv: 96 supplemental keys (the 73 GestaltX keys that were
     used but untranslated, merged-shell labels, Facet English gaps, ...), key -> zh-Hans
     and optional zh-Hant. zh-Hans is mandatory. Escapes: \\n newline, \\t tab, \\\\ backslash.
   * localization/modules/facet.json: the full Facet 0.2.6 catalog (en/zh-Hans/zh-Hant).
@@ -693,7 +693,7 @@ def build_strings(base, json_locales, extras, modules):
         provenance[key] = "base"
 
     # 2. Supplemental keys: the key itself is English; zh-Hans (mandatory) and optional zh-Hant
-    #    come from extra_keys.tsv; vi comes from WCLab where WCLab has the key.
+    #    come from extra_keys.tsv; vi comes from WCLab or the vi.json mirror.
     wclab_vi = modules["wclab"].get("vi", {})
     for key, extra in extras.items():
         if key in strings:
@@ -703,7 +703,7 @@ def build_strings(base, json_locales, extras, modules):
         values = {"en": en_value, "zh-Hans": extra["zh-Hans"]}
         values["zh-Hant-TW"] = zh_hant or en_value
         values["zh-Hant-HK"] = zh_hant or en_value
-        values["vi"] = wclab_vi.get(key, en_value)
+        values["vi"] = wclab_vi.get(key, json_locales["vi"].get(key, en_value))
         for locale in JSON_ONLY_LOCALES:
             values[locale] = json_locales[locale].get(key, en_value)
         strings[key] = values

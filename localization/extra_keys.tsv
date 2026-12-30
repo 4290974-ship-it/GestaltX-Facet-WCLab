@@ -91,3 +91,9 @@ No pairing file, no computer and no jailbreak. A plain self-signed certificate i
 Replaces the three call-recording disclosure tones with silence. The originals are backed up before the first change.	把三个通话录音提示音替换为静音。首次修改前会备份原始文件。	把三個通話錄音提示音替換成靜音。首次修改前會備份原始檔案。	facet-gap
 Safety check failed: invalid layout structure. Aborted without writing.	安全校验未通过：布局结构无效，已中止写入。	安全校驗未通過：版面結構無效，已中止寫入。	facet-gap
 Safety check failed: widget count mismatch. Aborted without writing.	安全校验未通过：小组件数量不一致，已中止写入。	安全校驗未通過：小工具數量不一致，已中止寫入。	facet-gap
+Small	小	小	dialer-size
+Medium	中	中	dialer-size
+Large	大	大	dialer-size
+Custom	自定义	自訂	dialer-size
+Restore the Phone dialer keys to their original look? You'll lose both what you're currently editing and what you've already set inside of the Phone app.	要把“电话”拨号按键恢复成原始外观吗？当前正在编辑的内容和已在“电话”App 中生效的设置都会丢失。	要將「電話」撥號按鍵還原成原始外觀嗎？目前正在編輯的內容和已在「電話」App 中生效的設定都會遺失。	dialer-message
+For changes to take effect, open the Phone app and change the appearance until your custom keys show up. You can also restart your device. Do NOT force kill the Phone app!	要让更改生效，请打开“电话”App 并切换外观，直到自定义按键出现。也可以重启设备。请不要强制关闭“电话”App！	若要讓變更生效，請開啟「電話」App 並切換外觀，直到自訂按鍵出現。也可以重新啟動裝置。請不要強制關閉「電話」App！	dialer-message

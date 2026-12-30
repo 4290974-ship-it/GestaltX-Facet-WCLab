@@ -44521,6 +44521,426 @@
         }
       }
     },
+    "Small": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhỏ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Маленький"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوچک"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작게"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequeño"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Küçük"
+          }
+        }
+      }
+    },
+    "Medium": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vừa"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Средний"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중간"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orta"
+          }
+        }
+      }
+    },
+    "Large": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lớn"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Большой"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بزرگ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크게"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grande"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Büyük"
+          }
+        }
+      }
+    },
+    "Custom": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tùy chỉnh"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пользовательский"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سفارشی"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 정의"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタム"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özel"
+          }
+        }
+      }
+    },
+    "Restore the Phone dialer keys to their original look? You'll lose both what you're currently editing and what you've already set inside of the Phone app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore the Phone dialer keys to their original look? You'll lose both what you're currently editing and what you've already set inside of the Phone app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要把“电话”拨号按键恢复成原始外观吗？当前正在编辑的内容和已在“电话”App 中生效的设置都会丢失。"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要將「電話」撥號按鍵還原成原始外觀嗎？目前正在編輯的內容和已在「電話」App 中生效的設定都會遺失。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要將「電話」撥號按鍵還原成原始外觀嗎？目前正在編輯的內容和已在「電話」App 中生效的設定都會遺失。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục các phím quay số của ứng dụng Điện thoại về hình thức ban đầu? Bạn sẽ mất cả những gì đang chỉnh sửa và những gì đã áp dụng trong ứng dụng Điện thoại."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить исходный вид клавиш набора номера в приложении «Телефон»? Вы потеряете и текущие правки, и то, что уже применено в приложении «Телефон»."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلیدهای شماره‌گیری برنامه تلفن به ظاهر اصلی خود بازگردانده شوند؟ هم تغییرات فعلی و هم تنظیماتی که قبلاً در برنامه تلفن اعمال کرده‌اید از دست می‌روند."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전화 앱의 다이얼 키를 원래 모양으로 복원하시겠습니까? 현재 편집 중인 내용과 전화 앱에 이미 적용한 설정이 모두 사라집니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restaurar las teclas de marcado de la app Teléfono a su aspecto original? Perderás lo que estás editando y lo que ya hayas aplicado en la app Teléfono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電話アプリのダイヤルキーを元の外観に戻しますか？編集中の内容と、電話アプリで既に適用した設定の両方が失われます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon uygulamasının tuş takımı tuşlarını özgün görünümüne geri döndürülsün mü? Hem şu anda düzenlediklerinizi hem de Telefon uygulamasında zaten uyguladığınız ayarları kaybedersiniz."
+          }
+        }
+      }
+    },
+    "For changes to take effect, open the Phone app and change the appearance until your custom keys show up. You can also restart your device. Do NOT force kill the Phone app!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For changes to take effect, open the Phone app and change the appearance until your custom keys show up. You can also restart your device. Do NOT force kill the Phone app!"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要让更改生效，请打开“电话”App 并切换外观，直到自定义按键出现。也可以重启设备。请不要强制关闭“电话”App！"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要讓變更生效，請開啟「電話」App 並切換外觀，直到自訂按鍵出現。也可以重新啟動裝置。請不要強制關閉「電話」App！"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要讓變更生效，請開啟「電話」App 並切換外觀，直到自訂按鍵出現。也可以重新啟動裝置。請不要強制關閉「電話」App！"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để thay đổi có hiệu lực, hãy mở ứng dụng Điện thoại và thay đổi giao diện cho đến khi các phím tùy chỉnh xuất hiện. Bạn cũng có thể khởi động lại thiết bị. KHÔNG buộc dừng ứng dụng Điện thoại!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы изменения вступили в силу, откройте приложение «Телефон» и меняйте оформление, пока не появятся ваши клавиши. Также можно перезагрузить устройство. НЕ принудительно закрывайте приложение «Телефон»!"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای اعمال تغییرات، برنامه تلفن را باز کنید و ظاهر را تغییر دهید تا کلیدهای سفارشی شما نمایش داده شوند. همچنین می‌توانید دستگاه را راه‌اندازی مجدد کنید. برنامه تلفن را به‌زور نبندید!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 사항을 적용하려면 전화 앱을 열고 사용자 지정 키가 나타날 때까지 모양을 변경하십시오. 기기를 재시동해도 됩니다. 전화 앱을 강제 종료하지 마십시오!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que los cambios surtan efecto, abre la app Teléfono y cambia la apariencia hasta que aparezcan tus teclas personalizadas. También puedes reiniciar el dispositivo. ¡NO fuerces el cierre de la app Teléfono!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更を反映するには、電話アプリを開いてカスタムキーが表示されるまで外観を変更してください。デバイスを再起動することもできます。電話アプリを強制終了しないでください！"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişikliklerin etkili olması için Telefon uygulamasını açın ve özel tuşlarınız görünene kadar görünümü değiştirin. Cihazı yeniden başlatabilirsiniz. Telefon uygulamasını ZORLA KAPATMAYIN!"
+          }
+        }
+      }
+    },
     "\nAccess to /private/var/mobile/Library: %@\n": {
       "localizations": {
         "en": {

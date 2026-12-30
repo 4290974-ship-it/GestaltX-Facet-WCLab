@@ -101,7 +101,7 @@ struct DialerThemerView: View {
                 if model.reset() { askOpenPhone = true }
             }
         } message: {
-            Text(DialerThemerMsg.resetWarn)
+            Text(L(DialerThemerMsg.resetWarn))
         }
         .alert(L("GestaltX"), isPresented: Binding(
             get: { model.message != nil && !askOpenPhone },
@@ -115,13 +115,13 @@ struct DialerThemerView: View {
                 model.message = nil
             }
         } message: {
-            Text(model.message ?? "")
+            Text(model.message == DialerThemerMsg.applyComp ? L(DialerThemerMsg.applyComp) : (model.message ?? ""))
         }
         .alert(L("Open Phone?"), isPresented: $askOpenPhone) {
             Button(L("Not Now"), role: .cancel) {}
             Button(L("Open Phone")) { model.openPhone() }
         } message: {
-            Text(DialerThemerMsg.applyComp)
+            Text(L(DialerThemerMsg.applyComp))
         }
     }
 
@@ -130,7 +130,7 @@ struct DialerThemerView: View {
             Section {
                 Picker(L("Key Size"), selection: $size) {
                     ForEach(DialerKeySize.allCases) { option in
-                        Text(option.label + (option == .custom ? " (\(customWidth)×\(customHeight))" : ""))
+                        Text(L(option.label) + (option == .custom ? " (\(customWidth)×\(customHeight))" : ""))
                             .tag(option)
                     }
                 }
