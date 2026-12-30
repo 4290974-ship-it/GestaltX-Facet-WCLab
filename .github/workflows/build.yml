@@ -1,4 +1,4 @@
-name: Build IPA
+﻿name: Build IPA
 
 # Builds an ad-hoc signed IPA for every push to main, pull request, version
 # tag, release, and manual dispatch. The IPA keeps the App Group entitlements
@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 40
     env:
       REF: ${{ github.event.release.tag_name || inputs.ref || github.ref }}
