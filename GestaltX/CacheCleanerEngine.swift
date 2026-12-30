@@ -60,6 +60,27 @@ final class CacheCleanerCancellation: @unchecked Sendable {
     var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return cancelled }
 }
 
+/// Writes a small number of `[cache]` lines to the existing device log so a
+/// failed scan can be diagnosed without guessing which access step failed.
+enum CacheCleanerDiagnostics {
+    static func log(_ message: String) {
+        let line = "[cache] " + message
+        NSLog("%@", line)
+        NotificationCenter.default.post(name: Notification.Name("GestaltX.worse_query.log"),
+                                        object: nil, userInfo: ["message": line])
+        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let url = documents.appendingPathComponent("gestaltx.log")
+        let payload = (line + "\n").data(using: .utf8) ?? Data()
+        if let handle = try? FileHandle(forWritingTo: url) {
+            defer { try? handle.close() }
+            _ = try? handle.seekToEnd()
+            try? handle.write(contentsOf: payload)
+        } else {
+            try? payload.write(to: url, options: .atomic)
+        }
+    }
+}
+
 enum CacheCleanerEngine {
     static let appRoot = "/private/var/mobile/Containers/Data/Application"
     /// WQFiles skips tiny rows; the same cutoff keeps the list to real caches.
@@ -67,7 +88,111 @@ enum CacheCleanerEngine {
 
     // MARK: - Scan
 
+    /// Uses GestaltX's proven LaunchServices inventory for app identifiers,
+    /// display names and container paths, then grants each container its own
+    /// scope before measuring Library/Caches and tmp. The previous xattr-only
+    /// implementation silently skipped every app when identity/name lookup
+    /// failed after a reboot.
     static func scan(progress: @escaping @Sendable (CacheCleanerStage) -> Void,
+                     cancellation: CacheCleanerCancellation) -> CacheCleanerScanResult {
+        var result = CacheCleanerScanResult()
+        progress(.preparing)
+        let handle = GXCustomizationAccess.acquirePath(appRoot)
+        guard handle >= 0 else {
+            result.error = .accessDenied
+            CacheCleanerDiagnostics.log("scan: appRoot access denied handle=\(handle)")
+            return result
+        }
+        defer { worse_query_release(handle) }
+        CacheCleanerDiagnostics.log("scan: appRoot handle=\(handle)")
+
+        progress(.readingNames)
+        let raw = GXCustomizationAccess.launchApplicationInventory(true)
+        let items = raw["applications"] as? [[String: Any]] ?? []
+        CacheCleanerDiagnostics.log("scan: inventory count=\(items.count) complete=\(raw["complete"] ?? "?")")
+        let ownBundle = Bundle.main.bundleIdentifier ?? ""
+        var jobs: [(id: String, name: String, container: String)] = []
+        var seen = Set<String>()
+        for item in items {
+            if let installed = item["installed"] as? NSNumber, !installed.boolValue {
+                result.skipped += 1
+                continue
+            }
+            guard let id = item["identifier"] as? String, !id.isEmpty,
+                  let rawContainer = item["container"] as? String else {
+                result.skipped += 1
+                continue
+            }
+            var container = rawContainer
+            if container.hasPrefix("/var/") { container = "/private" + container }
+            guard container.hasPrefix(appRoot + "/"),
+                  let last = container.split(separator: "/").last,
+                  UUID(uuidString: String(last)) != nil else {
+                result.skipped += 1
+                continue
+            }
+            if id == ownBundle { continue }
+            guard seen.insert(container).inserted else { continue }
+            let name = (item["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? id
+            jobs.append((id, name, container))
+        }
+        guard !jobs.isEmpty else {
+            result.error = .cannotList
+            CacheCleanerDiagnostics.log("scan: no apps after filtering inventory=\(items.count) skipped=\(result.skipped)")
+            return result
+        }
+
+        for (index, job) in jobs.enumerated() {
+            if cancellation.isCancelled { break }
+            progress(.measuring(done: index, total: jobs.count))
+            result.checked += 1
+
+            let containerHandle = GXCustomizationAccess.acquirePath(job.container)
+            defer { if containerHandle >= 0 { worse_query_release(containerHandle) } }
+            let containerFD = open(job.container, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+            guard containerFD >= 0 else {
+                result.limited += 1
+                CacheCleanerDiagnostics.log("scan: open failed app=\(job.id) errno=\(errno) token=\(containerHandle)")
+                continue
+            }
+            var info = stat()
+            guard fstat(containerFD, &info) == 0, (info.st_mode & S_IFMT) == S_IFDIR else {
+                close(containerFD)
+                result.limited += 1
+                continue
+            }
+            let identity = GXCustomizationAccess.containerIdentity(for: job.container)
+            if let identity, !identity.isEmpty, identity != job.id {
+                close(containerFD)
+                result.limited += 1
+                CacheCleanerDiagnostics.log("scan: identity mismatch app=\(job.id) container=\(job.container) identity=\(identity)")
+                continue
+            }
+            let caches = measure(child: ["Library", "Caches"], from: containerFD, cancellation: cancellation)
+            let tmp = measure(child: ["tmp"], from: containerFD, cancellation: cancellation)
+            close(containerFD)
+
+            let limited = caches.error || tmp.error
+            if limited { result.limited += 1 }
+            CacheCleanerDiagnostics.log("scan: app=\(job.id) caches=\(caches.bytes) tmp=\(tmp.bytes) limited=\(limited) token=\(containerHandle) identity=\(identity ?? "-")")
+            if !limited && caches.bytes + tmp.bytes < minimumBytes { continue }
+            result.apps.append(CacheCleanerApp(id: job.id, name: job.name, container: job.container,
+                                               containerDevice: UInt64(UInt32(bitPattern: info.st_dev)),
+                                               containerInode: UInt64(info.st_ino),
+                                               cachesBytes: caches.bytes, tempBytes: tmp.bytes,
+                                               limited: limited))
+        }
+        progress(.measuring(done: jobs.count, total: jobs.count))
+        result.apps.sort {
+            if $0.totalBytes != $1.totalBytes { return $0.totalBytes > $1.totalBytes }
+            let order = $0.name.localizedStandardCompare($1.name)
+            return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+        }
+        CacheCleanerDiagnostics.log("scan: done checked=\(result.checked) rows=\(result.apps.count) limited=\(result.limited) skipped=\(result.skipped)")
+        return result
+    }
+
+    private static func scanLegacy(progress: @escaping @Sendable (CacheCleanerStage) -> Void,
                      cancellation: CacheCleanerCancellation) -> CacheCleanerScanResult {
         var result = CacheCleanerScanResult()
         progress(.preparing)
@@ -246,14 +371,18 @@ enum CacheCleanerEngine {
             return result
         }
         defer { worse_query_release(handle) }
+        CacheCleanerDiagnostics.log("clean: appRoot handle=\(handle) apps=\(apps.count)")
 
         for (index, app) in apps.enumerated() {
             if cancellation.isCancelled { result.cancelled = true; break }
             progress(.cleaning(done: index, total: apps.count))
 
+            let containerHandle = GXCustomizationAccess.acquirePath(app.container)
+            defer { if containerHandle >= 0 { worse_query_release(containerHandle) } }
             let containerFD = open(app.container, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
             guard containerFD >= 0 else {
                 result.failures.append(app.name)
+                CacheCleanerDiagnostics.log("clean: open failed app=\(app.id) errno=\(errno) token=\(containerHandle)")
                 continue
             }
             defer { close(containerFD) }
@@ -265,6 +394,7 @@ enum CacheCleanerEngine {
                   UInt64(info.st_ino) == app.containerInode,
                   GXCustomizationAccess.containerIdentity(for: app.container) == app.id else {
                 result.failures.append(app.name)
+                CacheCleanerDiagnostics.log("clean: identity/inode check failed app=\(app.id) token=\(containerHandle)")
                 continue
             }
 
@@ -284,9 +414,11 @@ enum CacheCleanerEngine {
                 if purged.cancelled { break }
             }
             if allOK { result.cleaned += 1 } else { result.failures.append(app.name) }
+            CacheCleanerDiagnostics.log("clean: app=\(app.id) ok=\(allOK) freed=\(result.freed) token=\(containerHandle)")
             if result.cancelled { break }
         }
         progress(.cleaning(done: apps.count, total: apps.count))
+        CacheCleanerDiagnostics.log("clean: done freed=\(result.freed) cleaned=\(result.cleaned) failures=\(result.failures.count) cancelled=\(result.cancelled)")
         return result
     }
 

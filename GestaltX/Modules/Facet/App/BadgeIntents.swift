@@ -80,7 +80,7 @@ struct BadgeAppEntityQuery: EntityStringQuery {
 struct RefreshSpringBoardIntent: AppIntent {
     static var title: LocalizedStringResource = "Refresh SpringBoard"
     static var description = IntentDescription("Reload the home screen to apply system changes")
-    static var openAppWhenRun: Bool = true
+    static let supportedModes: IntentModes = .foreground(.immediate)
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -92,7 +92,7 @@ struct RefreshSpringBoardIntent: AppIntent {
 struct ClearAllBadgesIntent: AppIntent {
     static var title: LocalizedStringResource = "Clear All App Badges"
     static var description = IntentDescription("Clears all Home Screen red notification badges.")
-    static var openAppWhenRun: Bool = false
+    static let supportedModes: IntentModes = .background
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         try await Task.detached(priority: .userInitiated) {
@@ -110,7 +110,7 @@ struct ClearAllBadgesIntent: AppIntent {
 struct ClearBadgesAndRespringIntent: AppIntent {
     static var title: LocalizedStringResource = "Clear Badges & Respring"
     static var description = IntentDescription("Clears all badges or a single app's badge, then refreshes SpringBoard.")
-    static var openAppWhenRun: Bool = true
+    static let supportedModes: IntentModes = .foreground(.immediate)
 
     @Parameter(title: "App", description: "Leave empty to clear all apps.")
     var app: BadgeAppEntity?
@@ -154,7 +154,7 @@ struct ClearBadgesAndRespringIntent: AppIntent {
 struct ClearAppBadgeIntent: AppIntent {
     static var title: LocalizedStringResource = "Clear App Badge"
     static var description = IntentDescription("Clears the Home Screen red notification badge for a single app.")
-    static var openAppWhenRun: Bool = false
+    static let supportedModes: IntentModes = .background
 
     @Parameter(title: "App")
     var app: BadgeAppEntity

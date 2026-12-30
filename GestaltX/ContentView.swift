@@ -189,7 +189,12 @@ struct ContentView: View {
             if phase == .active && !isPreviewSession {
                 launchCatalog.refreshIfLoaded()
                 Task { await checkSharedImport() }
+                if RespringBridge.consumePending() { model.isRespringing = true }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .facetTriggerRespring)) { _ in
+            _ = RespringBridge.consumePending()
+            model.isRespringing = true
         }
         .onChange(of: canPresentSharedImport) { _, ready in
             if ready && pendingSharedImport && !isCheckingSharedImport {
@@ -208,6 +213,7 @@ struct ContentView: View {
         .task {
             guard !didStart else { return }
             didStart = true
+            if RespringBridge.consumePending() { model.isRespringing = true }
             if acceptedWelcome && !isPreviewSession { starPrompt.startIfEligible() }
             await model.reloadBackups()
             #if targetEnvironment(simulator)

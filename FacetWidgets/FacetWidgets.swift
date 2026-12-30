@@ -68,12 +68,16 @@ struct ClearBadgesControl: ControlWidget {
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {
-            ControlWidgetButton(action: ClearAllBadgesIntent()) {
+            // Run the foreground clear-and-respring intent: a control intent
+            // executes in the widget extension process, where opening the app
+            // and NeoSpring are not available. The same intent is also a member
+            // of the main app target, so the system can run it there.
+            ControlWidgetButton(action: ClearBadgesAndRespringIntent(app: nil)) {
                 Label(L("Clear All App Badges"), systemImage: "bell.slash")
             }
         }
         .displayName("Clear All App Badges")
-        .description("Clears all Home Screen red notification badges.")
+        .description("Clears all Home Screen red badges and refreshes SpringBoard.")
     }
 }
 
