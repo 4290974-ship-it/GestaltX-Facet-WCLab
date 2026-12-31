@@ -13,6 +13,33 @@ struct StatusBarTool: View {
     var body: some View {
         List {
             StatusPresets()
+            if model.usesArchive {
+                Section {
+                    TextField(L("Primary carrier name"), text: $model.config.baseCarrier)
+                        .textInputAutocapitalization(.never)
+                    TextField(L("Primary SIM label"), text: $model.config.baseCarrierBadge)
+                        .textInputAutocapitalization(.never)
+                    TextField(L("Secondary carrier name"), text: $model.config.baseSecondaryCarrier)
+                        .textInputAutocapitalization(.never)
+                    TextField(L("Secondary SIM label"), text: $model.config.baseSecondaryCarrierBadge)
+                        .textInputAutocapitalization(.never)
+                    Button {
+                        Task { await model.readCurrentDisplay() }
+                    } label: {
+                        Label(L("Read current display"), systemImage: "arrow.down.circle")
+                    }
+                    .disabled(model.busy)
+                    if !model.readStatus.isEmpty {
+                        Text(model.readStatus)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text(L("Current display (kept for status bar)"))
+                } footer: {
+                    Text(L("On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing."))
+                }
+            }
             Section {
                 Toggle(L("Carrier name"), isOn: $model.config.carrierOn)
                 if model.config.carrierOn {

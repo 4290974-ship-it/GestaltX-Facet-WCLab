@@ -29,6 +29,7 @@
 #import "Modules/Facet/Access/Hotd0gShim.h"
 #import "Modules/Facet/Access/StatusBar.h"
 #import "Modules/Facet/Access/CCBitmapWriter.h"
+#import "Modules/Facet/Core/GXLiveCarrierInfo.h"
 
 // WCLab 2.0.5 module (merged WeChat experiments). Path grants from WCSandbox /
 // WCHotd0g now route through GestaltX's GXCustomizationAccess via the adapter

@@ -254,10 +254,11 @@ class LocalizationTests(unittest.TestCase):
             modules[name] = payload["locales"]
         facet = modules["facet"]
         wclab = modules["wclab"]
-        # The full module catalogs are tracked: Facet 831 en / 832 zh; WCLab 548 in four locales.
-        self.assertEqual(len(facet["en"]), 831)
-        self.assertEqual(len(facet["zh-Hans"]), 832)
-        self.assertEqual(len(facet["zh-Hant"]), 832)
+        # The full module catalogs are tracked: Facet 841 en / 842 zh (Facet
+        # 0.2.6 plus GestaltX's 10 status-bar current-display keys); WCLab 548.
+        self.assertEqual(len(facet["en"]), 841)
+        self.assertEqual(len(facet["zh-Hans"]), 842)
+        self.assertEqual(len(facet["zh-Hant"]), 842)
         for locale in ("en", "zh-Hans", "zh-Hant", "vi"):
             self.assertEqual(len(wclab[locale]), 548)
         facet_keys = set(facet["en"]) | set(facet["zh-Hans"]) | set(facet["zh-Hant"])

@@ -27,7 +27,9 @@ extension StatusBarConfig {
         guard (0...100).contains(battery), (0...4).contains(gsmBars),
               (0...4).contains(secondaryGsmBars), (0...3).contains(wifiBars),
               (0...15).contains(cellularType),
-              [carrier, secondaryCarrier, carrierBadge, secondaryCarrierBadge, time, breadcrumb].allSatisfy({
+              [carrier, secondaryCarrier, carrierBadge, secondaryCarrierBadge,
+               baseCarrier, baseSecondaryCarrier, baseCarrierBadge, baseSecondaryCarrierBadge,
+               time, breadcrumb].allSatisfy({
                   $0.utf8.count <= 1024 && !$0.contains("\0")
               }) else {
             throw CocoaError(.fileReadCorruptFile)

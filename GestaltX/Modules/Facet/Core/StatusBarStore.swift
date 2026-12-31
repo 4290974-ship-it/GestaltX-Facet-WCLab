@@ -15,11 +15,13 @@ import Combine
 enum StatusBarStoreError: LocalizedError {
     case lease(String)
     case io(String)
+    case validation(String)
 
     var errorDescription: String? {
         switch self {
         case .lease(let s): return L("Could not obtain access: ") + s
         case .io(let s): return L("Read/write failed: ") + s
+        case .validation(let s): return s
         }
     }
 }
@@ -30,6 +32,15 @@ struct StatusBarConfig: Equatable, Codable {
     var carrier = ""
     var carrierBadgeOn = false
     var carrierBadge = ""
+    // Names and labels currently shown by iOS. They are written back whenever
+    // an entry is created without an explicit override for that field, so an
+    // iOS 27 bars/type/label-only change does not blank the SIM's operator name.
+    // They can come from the live system, a previous archive, or the user's
+    // "Current display" fields.
+    var baseCarrier = ""
+    var baseCarrierBadge = ""
+    var baseSecondaryCarrier = ""
+    var baseSecondaryCarrierBadge = ""
     var cellularType = 10
     var secondaryCarrierOn = false
     var secondaryCarrier = ""
@@ -63,6 +74,10 @@ struct StatusBarConfig: Equatable, Codable {
         carrier = try c.decodeIfPresent(String.self, forKey: .carrier) ?? ""
         carrierBadgeOn = try c.decodeIfPresent(Bool.self, forKey: .carrierBadgeOn) ?? false
         carrierBadge = try c.decodeIfPresent(String.self, forKey: .carrierBadge) ?? ""
+        baseCarrier = try c.decodeIfPresent(String.self, forKey: .baseCarrier) ?? ""
+        baseCarrierBadge = try c.decodeIfPresent(String.self, forKey: .baseCarrierBadge) ?? ""
+        baseSecondaryCarrier = try c.decodeIfPresent(String.self, forKey: .baseSecondaryCarrier) ?? ""
+        baseSecondaryCarrierBadge = try c.decodeIfPresent(String.self, forKey: .baseSecondaryCarrierBadge) ?? ""
         cellularType = try c.decodeIfPresent(Int.self, forKey: .cellularType) ?? 10
         secondaryCarrierOn = try c.decodeIfPresent(Bool.self, forKey: .secondaryCarrierOn) ?? false
         secondaryCarrier = try c.decodeIfPresent(String.self, forKey: .secondaryCarrier) ?? ""
@@ -96,17 +111,50 @@ struct StatusBarConfig: Equatable, Codable {
     }
 
     var hasCarrierName: Bool {
-        (carrierOn && !carrier.isEmpty) || (secondaryCarrierOn && !secondaryCarrier.isEmpty)
+        (carrierOn && Self.nonEmpty(carrier) != nil)
+            || (secondaryCarrierOn && Self.nonEmpty(secondaryCarrier) != nil)
+    }
+
+    /// Trimmed, non-empty text. Whitespace-only overrides behave like an empty
+    /// override (a deliberate hide) instead of writing an invisible name.
+    static func nonEmpty(_ value: String) -> String? {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    var hasPrimaryEntry: Bool {
+        (carrierOn && Self.nonEmpty(carrier) != nil) || gsmOn || carrierBadgeOn
+    }
+
+    var hasSecondaryEntry: Bool {
+        (secondaryCarrierOn && Self.nonEmpty(secondaryCarrier) != nil)
+            || secondaryGsmOn || secondaryCarrierBadgeOn
+    }
+
+    /// The value that will be written into the entry. An explicit override wins
+    /// (an empty override means "hide"); otherwise the preserved current value
+    /// is used. nil means no value is known and writing an entry would blank it.
+    var primaryEntryName: String? {
+        carrierOn ? Self.nonEmpty(carrier) : Self.nonEmpty(baseCarrier)
+    }
+
+    var primaryEntryBadge: String? {
+        carrierBadgeOn ? Self.nonEmpty(carrierBadge) : Self.nonEmpty(baseCarrierBadge)
+    }
+
+    var secondaryEntryName: String? {
+        secondaryCarrierOn ? Self.nonEmpty(secondaryCarrier) : Self.nonEmpty(baseSecondaryCarrier)
+    }
+
+    var secondaryEntryBadge: String? {
+        secondaryCarrierBadgeOn ? Self.nonEmpty(secondaryCarrierBadge) : Self.nonEmpty(baseSecondaryCarrierBadge)
     }
 
     var hasAnyArchiveOverride: Bool {
-        hasCarrierName
-            || carrierBadgeOn
-            || secondaryCarrierBadgeOn
+        hasPrimaryEntry
+            || hasSecondaryEntry
             || (timeOn && !time.isEmpty)
             || batteryOn
-            || gsmOn
-            || secondaryGsmOn
             || wifiOn
             || (breadcrumbOn && !breadcrumb.isEmpty)
             || hasHiddenIcons
@@ -270,14 +318,123 @@ final class StatusBarStore {
         }
     }
 
-    func apply(_ config: StatusBarConfig, log: (String) -> Void) throws {
+    private static func clean(_ value: String?) -> String? {
+        guard let value else { return nil }
+        return StatusBarConfig.nonEmpty(value)
+    }
+
+    /// Applies the override and returns the resolved config. On iOS 27+ the
+    /// returned value carries the carrier names/labels that were written back
+    /// (read from the live system, recovered from the previous archive, or
+    /// entered under "Current display"), so the model can persist them.
+    @discardableResult
+    func apply(_ config: StatusBarConfig, log: (String) -> Void) throws -> StatusBarConfig {
         try backupOriginalIfNeeded(log)
 
         if usesArchive {
             guard config.hasAnyArchiveOverride else {
                 throw StatusBarStoreError.io(L("Enable at least one status bar override before applying."))
             }
-            guard let data = StatusBarArchive.data(from: config) else {
+            var resolved = config
+
+            // 1. Recover names/labels that a previous version wrote as custom
+            // overrides. This keeps existing users' entries from blanking when
+            // they switch to a bars/type-only configuration.
+            if resolved.baseCarrier.isEmpty || resolved.baseSecondaryCarrier.isEmpty
+                || resolved.baseCarrierBadge.isEmpty || resolved.baseSecondaryCarrierBadge.isEmpty {
+                if let archive = try? Hotd0g.readOptional(archiveFile),
+                   let names = StatusBarArchive.carrierNames(from: archive) {
+                    if resolved.baseCarrier.isEmpty, let value = Self.clean(names.primary) {
+                        resolved.baseCarrier = value
+                    }
+                    if resolved.baseSecondaryCarrier.isEmpty, let value = Self.clean(names.secondary) {
+                        resolved.baseSecondaryCarrier = value
+                    }
+                    if let badges = StatusBarArchive.cellularBadges(from: archive) {
+                        if resolved.baseCarrierBadge.isEmpty, let value = Self.clean(badges.primary) {
+                            resolved.baseCarrierBadge = value
+                        }
+                        if resolved.baseSecondaryCarrierBadge.isEmpty, let value = Self.clean(badges.secondary) {
+                            resolved.baseSecondaryCarrierBadge = value
+                        }
+                    }
+                }
+            }
+
+            // 2. Ask the system for the names/labels it is showing right now.
+            // The private telephony APIs can be denied to a sandboxed app; an
+            // empty snapshot simply leaves the values above/manual fields in place.
+            let live = GXLiveCarrierInfo.snapshot(withTimeout: 2.8)
+            let livePrimary = Self.clean(live["primaryName"] as? String)
+            let livePrimaryLabel = Self.clean(live["primaryLabel"] as? String)
+            let liveSecondary = Self.clean(live["secondaryName"] as? String)
+            let liveSecondaryLabel = Self.clean(live["secondaryLabel"] as? String)
+            // Never overwrite values the user entered by hand (or recovered from
+            // an older archive) with a live read whose SIM mapping could be
+            // wrong. The explicit "Read current display" button does overwrite.
+            if resolved.baseCarrier.isEmpty, let value = livePrimary { resolved.baseCarrier = value }
+            if resolved.baseCarrierBadge.isEmpty, let value = livePrimaryLabel { resolved.baseCarrierBadge = value }
+            if resolved.baseSecondaryCarrier.isEmpty, let value = liveSecondary { resolved.baseSecondaryCarrier = value }
+            if resolved.baseSecondaryCarrierBadge.isEmpty, let value = liveSecondaryLabel {
+                resolved.baseSecondaryCarrierBadge = value
+            }
+            let liveSimCount = (live["simCount"] as? NSNumber)?.intValue ?? 0
+            let liveSource = (live["source"] as? String) ?? "none"
+            let liveNotes = (live["notes"] as? String) ?? ""
+            if livePrimary != nil || liveSecondary != nil
+                || livePrimaryLabel != nil || liveSecondaryLabel != nil {
+                log("live carrier info [\(liveSource), sims=\(liveSimCount)]: primary=\(livePrimary ?? "-")/\(livePrimaryLabel ?? "-") secondary=\(liveSecondary ?? "-")/\(liveSecondaryLabel ?? "-")")
+            } else {
+                log("live carrier info unavailable [\(liveSource)]\(liveNotes.isEmpty ? "" : ": \(liveNotes)")")
+            }
+
+            // 3. If an explicit override is the only source we have, remember it
+            // as the current name. Turning the override off later must not
+            // silently erase the name.
+            if resolved.baseCarrier.isEmpty, resolved.carrierOn {
+                resolved.baseCarrier = Self.clean(resolved.carrier) ?? ""
+            }
+            if resolved.baseCarrierBadge.isEmpty, resolved.carrierBadgeOn {
+                resolved.baseCarrierBadge = Self.clean(resolved.carrierBadge) ?? ""
+            }
+            if resolved.baseSecondaryCarrier.isEmpty, resolved.secondaryCarrierOn {
+                resolved.baseSecondaryCarrier = Self.clean(resolved.secondaryCarrier) ?? ""
+            }
+            if resolved.baseSecondaryCarrierBadge.isEmpty, resolved.secondaryCarrierBadgeOn {
+                resolved.baseSecondaryCarrierBadge = Self.clean(resolved.secondaryCarrierBadge) ?? ""
+            }
+
+            // 4. Refuse to replace a SIM's whole entry when a name would be
+            // blanked because we have no value for it. When both SIM entries are
+            // overridden, a missing label would blank the line label too, so
+            // require those as well. An explicit override with empty text
+            // remains an intentional hide.
+            var missing: [String] = []
+            if resolved.hasPrimaryEntry {
+                if resolved.primaryEntryName == nil && !resolved.carrierOn {
+                    missing.append(L("Primary carrier name"))
+                }
+                if resolved.primaryEntryBadge == nil && !resolved.carrierBadgeOn,
+                   resolved.hasSecondaryEntry {
+                    missing.append(L("Primary SIM label"))
+                }
+            }
+            if resolved.hasSecondaryEntry {
+                if resolved.secondaryEntryName == nil && !resolved.secondaryCarrierOn {
+                    missing.append(L("Secondary carrier name"))
+                }
+                if resolved.secondaryEntryBadge == nil && !resolved.secondaryCarrierBadgeOn {
+                    missing.append(L("Secondary SIM label"))
+                }
+            }
+            if !missing.isEmpty {
+                let fields = ListFormatter.localizedString(byJoining: missing)
+                throw StatusBarStoreError.validation(
+                    L("Fill in these fields under Current display before applying: ") + fields
+                )
+            }
+
+            guard let data = StatusBarArchive.data(from: resolved) else {
                 throw StatusBarStoreError.io(L("could not build StatusBarOverrides.archive"))
             }
             if let problem = StatusBarArchive.validateForSystem(data) {
@@ -285,7 +442,7 @@ final class StatusBarStore {
             }
             try Hotd0g.writeVerified(archiveFile, data, creating: true)
             log("wrote + verified StatusBarOverrides.archive (\(data.count)B)")
-            return
+            return resolved
         }
 
         let data = FacetStatusBarOverrideData(config.toNative())
@@ -295,6 +452,7 @@ final class StatusBarStore {
         }
         try Hotd0g.writeVerified(file, data, creating: true)
         log("wrote + verified statusBarOverrides (\(data.count)B)")
+        return config
     }
 
     func restore(log: (String) -> Void) throws {
@@ -371,6 +529,9 @@ final class StatusBarModel: ObservableObject {
     @Published var log: [String] = []
     @Published var alertMessage: String?
     @Published var diagnostics = ""
+    /// Result of the explicit "Read current display" probe; shown inline under
+    /// the preserved name/label fields.
+    @Published var readStatus = ""
     /// Controls whether the alert offers NeoSpring respring.
     /// Must stay false after an iOS 27+ restore (respringing causes SpringBoard
     /// to write systemstatusd's cached override back to disk).
@@ -430,7 +591,14 @@ final class StatusBarModel: ObservableObject {
 
     // Saved preferences can outlive the archive or come from a previous encoder.
     var canApply: Bool {
-        config != applied || (usesArchive && config.hasCarrierName)
+        if usesArchive {
+            // Editing only the "Current display" fields is not an override;
+            // keep Apply off until a real toggle is on. Turning off the last
+            // override must still be allowed so it can restore the original.
+            if !config.hasAnyArchiveOverride { return applied.hasAnyArchiveOverride }
+            return config != applied || config.hasCarrierName
+        }
+        return config != applied
     }
 
     init() {
@@ -456,15 +624,15 @@ final class StatusBarModel: ObservableObject {
         busyTitle = restoringLast ? L("Restoring…") : L("Applying changes…")
         log = []
         let collector = LineCollector()
-        let result: Result<Void, Error> = await Task.detached(priority: .userInitiated) {
+        let result: Result<StatusBarConfig, Error> = await Task.detached(priority: .userInitiated) {
             do {
                 let store = StatusBarStore.shared
                 if restoringLast {
                     try store.restoreActiveOverride(log: { collector.add($0) })
+                    return .success(desired)
                 } else {
-                    try store.apply(desired, log: { collector.add($0) })
+                    return .success(try store.apply(desired, log: { collector.add($0) }))
                 }
-                return .success(())
             } catch {
                 collector.add("[Err] \(error.localizedDescription)")
                 return .failure(error)
@@ -473,9 +641,12 @@ final class StatusBarModel: ObservableObject {
         busy = false
         log = collector.snapshot
         switch result {
-        case .success:
-            applied = desired
-            saveConfig(desired)
+        case .success(let resolved):
+            // Keep the names/labels that were actually written back (they may
+            // have been read from the system or recovered from the archive).
+            config = resolved
+            applied = resolved
+            saveConfig(resolved)
             if restoringLast && usesArchive {
                 offerRespring = false
                 alertMessage = L("Original status bar restored. Restart your device without refreshing SpringBoard.")
@@ -491,6 +662,42 @@ final class StatusBarModel: ObservableObject {
             offerRespring = false
             alertMessage = L("Failed: ") + error.localizedDescription
         }
+    }
+
+    /// Fills the "Current display" fields from the names/labels iOS shows now.
+    /// This is best effort: on a sandboxed iOS 27 install the private telephony
+    /// APIs may be denied, in which case the user enters the four values once.
+    func readCurrentDisplay() async {
+        guard !busy else { return }
+        busy = true
+        busyTitle = L("Read current display")
+        readStatus = ""
+        let snapshot = await Task.detached(priority: .userInitiated) {
+            GXLiveCarrierInfo.snapshot(withTimeout: 2.8)
+        }.value
+        let primaryName = Self.clean(snapshot["primaryName"])
+        let primaryLabel = Self.clean(snapshot["primaryLabel"])
+        let secondaryName = Self.clean(snapshot["secondaryName"])
+        let secondaryLabel = Self.clean(snapshot["secondaryLabel"])
+        var filled = 0
+        if let value = primaryName { config.baseCarrier = value; filled += 1 }
+        if let value = primaryLabel { config.baseCarrierBadge = value; filled += 1 }
+        if let value = secondaryName { config.baseSecondaryCarrier = value; filled += 1 }
+        if let value = secondaryLabel { config.baseSecondaryCarrierBadge = value; filled += 1 }
+        if filled > 0 {
+            readStatus = L("Read from the current display.")
+        } else {
+            let source = (snapshot["source"] as? String) ?? "none"
+            let notes = (snapshot["notes"] as? String) ?? ""
+            log.append("[carrier] read unavailable [\(source)]\(notes.isEmpty ? "" : ": \(notes)")")
+            readStatus = L("Could not read the current display. Enter the names and labels shown in Control Center.")
+        }
+        busy = false
+    }
+
+    private static func clean(_ value: Any?) -> String? {
+        guard let text = value as? String else { return nil }
+        return StatusBarConfig.nonEmpty(text)
     }
 
     func restoreOriginal() async {

@@ -93661,6 +93661,76 @@
         }
       }
     },
+    "Could not read the current display. Enter the names and labels shown in Control Center.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the current display. Enter the names and labels shown in Control Center."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取当前显示。请手动填写控制中心中显示的名称和标签。"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取目前顯示。請手動填寫控制中心中顯示的名稱和標籤。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取目前顯示。請手動填寫控制中心中顯示的名稱和標籤。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the current display. Enter the names and labels shown in Control Center."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the current display. Enter the names and labels shown in Control Center."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the current display. Enter the names and labels shown in Control Center."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the current display. Enter the names and labels shown in Control Center."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the current display. Enter the names and labels shown in Control Center."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the current display. Enter the names and labels shown in Control Center."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the current display. Enter the names and labels shown in Control Center."
+          }
+        }
+      }
+    },
     "Could not render the image into the CarPlay wallpaper format.": {
       "localizations": {
         "en": {
@@ -94217,6 +94287,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Current Theme"
+          }
+        }
+      }
+    },
+    "Current display (kept for status bar)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current display (kept for status bar)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前显示（用于保留）"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前顯示（用於保留）"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前顯示（用於保留）"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current display (kept for status bar)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current display (kept for status bar)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current display (kept for status bar)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current display (kept for status bar)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current display (kept for status bar)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current display (kept for status bar)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current display (kept for status bar)"
           }
         }
       }
@@ -99887,6 +100027,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fetching models…"
+          }
+        }
+      }
+    },
+    "Fill in these fields under Current display before applying: ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in these fields under Current display before applying: "
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在“当前显示”中填写： "
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先在「目前顯示」中填寫： "
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先在「目前顯示」中填寫： "
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in these fields under Current display before applying: "
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in these fields under Current display before applying: "
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in these fields under Current display before applying: "
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in these fields under Current display before applying: "
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in these fields under Current display before applying: "
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in these fields under Current display before applying: "
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in these fields under Current display before applying: "
           }
         }
       }
@@ -109761,6 +109971,76 @@
         }
       }
     },
+    "On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 27+ 开启某张卡的覆盖会整条替换该卡的蜂窝条目。只修改信号格、网络制式或标签时，会用上面的名称和标签补回，避免被清空。请按控制中心当前显示填写；必填的名称或标签为空时不会写入。"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 27+ 開啟某張卡的覆蓋會整條替換該卡的蜂窩項目。只修改訊號格、網路制式或標籤時，會用上面的名稱和標籤補回，避免被清空。請依控制中心目前顯示填寫；必填的名稱或標籤為空時不會寫入。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 27+ 開啟某張卡的覆蓋會整條替換該卡的蜂窩項目。只修改訊號格、網路制式或標籤時，會用上面的名稱和標籤補回，避免被清空。請依控制中心目前顯示填寫；必填的名稱或標籤為空時不會寫入。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iOS 27+, a SIM override replaces that SIM's entire cellular entry. Signal-bar, network-type, and label overrides reuse the names and labels above so they stay visible. Fill them in from Control Center; applying is blocked if a required name or label is missing."
+          }
+        }
+      }
+    },
     "On iOS 27+, disabling Solarium globally can cause layout glitches in Control Center.": {
       "localizations": {
         "en": {
@@ -114311,6 +114591,146 @@
         }
       }
     },
+    "Primary SIM label": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary SIM label"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主卡 SIM 标签"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主卡 SIM 標籤"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主卡 SIM 標籤"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary SIM label"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary SIM label"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary SIM label"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary SIM label"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary SIM label"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary SIM label"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary SIM label"
+          }
+        }
+      }
+    },
+    "Primary carrier name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary carrier name"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主卡运营商名称"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主卡電信業者名稱"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主卡電信業者名稱"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary carrier name"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary carrier name"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary carrier name"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary carrier name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary carrier name"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary carrier name"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary carrier name"
+          }
+        }
+      }
+    },
     "Provider Preset": {
       "localizations": {
         "en": {
@@ -114657,6 +115077,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Raises maxPairingCompatibilityVersion (iOS 27 default is 27) so you can pair an Apple Watch running newer watchOS without updating your iPhone."
+          }
+        }
+      }
+    },
+    "Read current display": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read current display"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取当前显示"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取目前顯示"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取目前顯示"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read current display"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read current display"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read current display"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read current display"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read current display"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read current display"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read current display"
+          }
+        }
+      }
+    },
+    "Read from the current display.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the current display."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已读取当前显示。"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已讀取目前顯示。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已讀取目前顯示。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the current display."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the current display."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the current display."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the current display."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the current display."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the current display."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the current display."
           }
         }
       }
@@ -121657,6 +122217,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Second SIM name"
+          }
+        }
+      }
+    },
+    "Secondary SIM label": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary SIM label"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "副卡 SIM 标签"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "副卡 SIM 標籤"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "副卡 SIM 標籤"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary SIM label"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary SIM label"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary SIM label"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary SIM label"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary SIM label"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary SIM label"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary SIM label"
+          }
+        }
+      }
+    },
+    "Secondary carrier name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary carrier name"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "副卡运营商名称"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "副卡電信業者名稱"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "副卡電信業者名稱"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary carrier name"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary carrier name"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary carrier name"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary carrier name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary carrier name"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary carrier name"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary carrier name"
           }
         }
       }

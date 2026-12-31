@@ -234,16 +234,20 @@ enum StatusBarArchive {
             return add(.dict(pairs))
         }
 
-        let hasPrimaryCellular = (config.carrierOn && !config.carrier.isEmpty) || config.gsmOn || config.carrierBadgeOn
+        // The status bar replaces the whole cellular entry on iOS 27+. When the
+        // user only changes bars, the network type, or one label, fill in the
+        // current operator name and SIM label rather than writing nil (which
+        // blanked the name in Control Center).
+        let hasPrimaryCellular = config.hasPrimaryEntry
         if hasPrimaryCellular {
-            let name = config.carrierOn ? config.carrier : nil
-            let badge = config.carrierBadgeOn ? config.carrierBadge : nil
+            let name = config.primaryEntryName
+            let badge = config.primaryEntryBadge
             let bars = config.gsmOn ? config.gsmBars : nil
             dataPairs.append(("cellularEntry", .uid(addCellular(name, badge: badge, bars: bars, type: config.cellularType))))
         }
-        if (config.secondaryCarrierOn && !config.secondaryCarrier.isEmpty) || config.secondaryGsmOn || config.secondaryCarrierBadgeOn {
-            let name = config.secondaryCarrierOn ? config.secondaryCarrier : nil
-            let badge = config.secondaryCarrierBadgeOn ? config.secondaryCarrierBadge : nil
+        if config.hasSecondaryEntry {
+            let name = config.secondaryEntryName
+            let badge = config.secondaryEntryBadge
             let bars = config.secondaryGsmOn ? config.secondaryGsmBars : nil
             let secondaryType = hasPrimaryCellular ? 0 : config.cellularType
             dataPairs.append(("secondaryCellularEntry", .uid(addCellular(name, badge: badge, bars: bars, type: secondaryType))))
