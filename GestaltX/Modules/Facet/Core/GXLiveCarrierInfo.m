@@ -22,6 +22,15 @@
 - (id)getSimLabel:(id)context error:(NSError **)error;
 @end
 
+// STTelephonyStatusDomain inherits these from STStatusDomain. Declaring the
+// shape here lets ARC type-check the observation block without linking or
+// importing SystemStatus headers.
+@interface GXSTDomain : NSObject
+- (id)data;
+- (void)observeData:(void (^)(id data))block;
+- (void)invalidate;
+@end
+
 @interface GXLiveCarrierInfo ()
 + (NSDictionary<NSString *, id> *)snapshot;
 + (NSDictionary<NSString *, id> *)systemStatusSnapshot:(NSMutableString *)notes;
@@ -218,9 +227,9 @@ static NSArray *GXContextsFromSubscriptionInfo(id info)
         return nil;
     }
 
-    id domain = nil;
+    GXSTDomain *domain = nil;
     @try {
-        domain = [[domainClass alloc] init];
+        domain = (GXSTDomain *)[[domainClass alloc] init];
     } @catch (NSException *exception) {
         GXAppendNote(notes, @"status domain init threw");
         return nil;
