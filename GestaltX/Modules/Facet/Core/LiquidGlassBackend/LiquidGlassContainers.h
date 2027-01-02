@@ -30,4 +30,9 @@ NSString *_Nullable WCAppContainerFind(NSString *cacheKey,
                                        NSArray<NSArray<NSString *> *> *markerGroups,
                                        NSMutableString *_Nullable log);
 
+/// Grant and return only the registered containers for these bundle IDs. The
+/// adapters that need to scan a container (X, TikTok fallback) use this instead
+/// of touching every supported app's container.
+NSArray<NSString *> *GXLGContainersForBundleIDs(NSArray<NSString *> *bundleIDs);
+
 NS_ASSUME_NONNULL_END

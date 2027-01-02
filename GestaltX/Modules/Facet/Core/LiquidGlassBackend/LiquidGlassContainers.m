@@ -133,18 +133,22 @@ static BOOL GXLGHoldAccess(NSString *container) {
 }
 
 NSArray<NSString *> *WCAllAppDataContainers(NSMutableString *_Nullable log) {
+    return GXLGContainersForBundleIDs(GXLGSupportedBundleIDs());
+}
+
+NSArray<NSString *> *GXLGContainersForBundleIDs(NSArray<NSString *> *bundleIDs) {
+    if (!bundleIDs.count) return @[];
     NSDictionary<NSString *, NSString *> *map = GXLGRegisteredContainers();
     NSMutableArray<NSString *> *out = [NSMutableArray array];
     NSMutableSet<NSString *> *seen = [NSMutableSet set];
     // Stable order makes the adapters' "first matching container" deterministic.
-    for (NSString *bundleID in GXLGSupportedBundleIDs()) {
+    for (NSString *bundleID in bundleIDs) {
         NSString *container = map[bundleID];
         if (!container.length || [seen containsObject:container]) continue;
         if (!GXLGHoldAccess(container)) continue;
         [seen addObject:container];
         [out addObject:container];
     }
-    if (log) [log appendFormat:@"GestaltX container shim: %lu container(s)\n", (unsigned long)out.count];
     return out;
 }
 

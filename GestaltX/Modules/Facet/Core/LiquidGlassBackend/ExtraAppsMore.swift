@@ -722,7 +722,7 @@ extension ExtraAppsStore {
         if let c = WCAppContainerFind(tiktokCacheKey, tiktokMarkers, nil) { return c }
         let fm = FileManager.default
         let prefixes = ["com.zhiliaoapp.musically", "com.ss.iphone.ugc.Ame"]
-        for container in WCAllAppDataContainers(nil) {
+    for container in GXLGContainersForBundleIDs([tiktokBundleID, "com.ss.iphone.ugc.Ame"]) {
             let prefsDir = container + "/Library/Preferences"
             let names = (try? fm.contentsOfDirectory(atPath: prefsDir)) ?? []
             if names.contains(where: { name in

@@ -414,7 +414,7 @@ private extension ExtraAppsStore {
 
     static func twitterContainers() -> [TwitterContainer] {
         var result: [TwitterContainer] = []
-        let containers = WCAllAppDataContainers(nil)
+        let containers = GXLGContainersForBundleIDs(["com.atebits.Tweetie2"])
         for container in containers {
             let cfgDir = container + "/Documents/com.twitter.TFSFeatureSwitches.config"
             let prefsDir = container + "/Library/Preferences"

@@ -217,9 +217,9 @@ enum LiquidGlassScanner {
                 if deep {
                     scanRoot(job.container, kind: "App", profile: job.profile, context: &context)
                 } else {
-                    context.fileLimit = 70
-                    context.byteLimit = 16 * 1024 * 1024
-                    context.entryLimit = 4500
+                    context.fileLimit = job.profile == nil ? 55 : 100
+                    context.byteLimit = job.profile == nil ? 12 * 1024 * 1024 : 20 * 1024 * 1024
+                    context.entryLimit = job.profile == nil ? 3500 : 5500
                     scanRootFast(job.container, kind: "App", profile: job.profile, context: &context)
                 }
                 merge(context, evidence: &evidence, seen: &seen, hints: &hints)
@@ -386,6 +386,35 @@ enum LiquidGlassScanner {
     private static func scanRootFast(_ root: String, kind: String,
                                      profile: LiquidGlassKnownApp?,
                                      context: inout LiquidGlassScanContext) {
+        // Known adapter paths come first so a large Application Support folder
+        // can never consume the budget before a supported app's real switches.
+        if let control = profile?.control {
+            switch control {
+            case .wechat:
+                // This also discovers the per-account mmexpt directories through
+                // the existing special case in scanDirectory.
+                scanDirectory(root + "/Library/WechatPrivate", relative: "Library/WechatPrivate",
+                              depth: 1, maxDepth: 3, kind: kind, context: &context)
+            case .x:
+                scanAllFiles(root + "/Documents/com.twitter.TFSFeatureSwitches.config",
+                             relative: "Documents/com.twitter.TFSFeatureSwitches.config",
+                             kind: kind, depth: 1, maxDepth: 1, context: &context)
+            case .xiaohongshu:
+                scanAllFiles(root + "/Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/Files",
+                             relative: "Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/Files",
+                             kind: kind, depth: 1, maxDepth: 1, context: &context)
+                scanAllFiles(root + "/Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/KVPairs/specialCharacter",
+                             relative: "Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/KVPairs/specialCharacter",
+                             kind: kind, depth: 1, maxDepth: 1, context: &context)
+            case .dianping:
+                scanAllFiles(root + "/Documents/com.cipstorage.archiver/public/dp_halo_config_storage/com.tumblr.TMDiskCache.",
+                             relative: "Documents/com.cipstorage.archiver/public/dp_halo_config_storage/com.tumblr.TMDiskCache.",
+                             kind: kind, depth: 1, maxDepth: 1, context: &context)
+            default:
+                break
+            }
+        }
+
         scanDirectory(root + "/Library/Preferences", relative: "Library/Preferences",
                       depth: 1, maxDepth: 1, kind: kind, context: &context)
         scanDirectory(root + "/Library/MMKV", relative: "Library/MMKV",
@@ -394,32 +423,6 @@ enum LiquidGlassScanner {
                       depth: 1, maxDepth: 2, kind: kind, context: &context)
         scanDirectory(root + "/Documents", relative: "Documents",
                       depth: 1, maxDepth: 2, kind: kind, context: &context)
-
-        guard let control = profile?.control else { return }
-        switch control {
-        case .wechat:
-            // This also discovers the per-account mmexpt directories through the
-            // existing special case in scanDirectory.
-            scanDirectory(root + "/Library/WechatPrivate", relative: "Library/WechatPrivate",
-                          depth: 1, maxDepth: 3, kind: kind, context: &context)
-        case .x:
-            scanAllFiles(root + "/Documents/com.twitter.TFSFeatureSwitches.config",
-                         relative: "Documents/com.twitter.TFSFeatureSwitches.config",
-                         kind: kind, depth: 1, maxDepth: 1, context: &context)
-        case .xiaohongshu:
-            scanAllFiles(root + "/Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/Files",
-                         relative: "Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/Files",
-                         kind: kind, depth: 1, maxDepth: 1, context: &context)
-            scanAllFiles(root + "/Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/KVPairs/specialCharacter",
-                         relative: "Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/KVPairs/specialCharacter",
-                         kind: kind, depth: 1, maxDepth: 1, context: &context)
-        case .dianping:
-            scanAllFiles(root + "/Documents/com.cipstorage.archiver/public/dp_halo_config_storage/com.tumblr.TMDiskCache.",
-                         relative: "Documents/com.cipstorage.archiver/public/dp_halo_config_storage/com.tumblr.TMDiskCache.",
-                         kind: kind, depth: 1, maxDepth: 1, context: &context)
-        default:
-            break
-        }
     }
 
     private static func knownEvidence(for control: LiquidGlassControlKind) -> [LiquidGlassEvidence] {

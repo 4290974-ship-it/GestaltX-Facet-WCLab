@@ -371,7 +371,7 @@ private struct LiquidGlassAppDetailView: View {
                 .padding(.vertical, 4)
             }
 
-            if let kind = app.controlKind, let control = model.controls[app.bundleID] {
+            if app.controlKind != nil, let control = model.controls[app.bundleID] {
                 Section(L("Liquid Glass")) {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
