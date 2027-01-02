@@ -566,7 +566,9 @@ enum ScannedWallpaperScanner {
               let size = values.fileSize, size > 0, size <= maximumPackageSize else {
             throw CustomizationFailure("This package is no longer available.")
         }
-        return try TemporaryExport(fileURL: url, name: exportName(package.name))
+        let sourceExtension = url.pathExtension.lowercased()
+        let fileExtension = packageExtensions.contains(sourceExtension) ? sourceExtension : "tendies"
+        return try TemporaryExport(fileURL: url, name: exportName(package.name, fileExtension: fileExtension))
     }
 
     private static func normalize(_ path: String) -> String {
@@ -649,7 +651,7 @@ enum ScannedWallpaperScanner {
         return packages
     }
 
-    private static func exportName(_ raw: String) -> String {
+    private static func exportName(_ raw: String, fileExtension: String) -> String {
         var name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let invalid = CharacterSet(charactersIn: "/\\:\0").union(.controlCharacters)
         name = name.components(separatedBy: invalid).joined(separator: "-")
@@ -657,6 +659,6 @@ enum ScannedWallpaperScanner {
         if name.isEmpty { name = "Wallpaper" }
         if name.hasPrefix(".") { name = "Wallpaper" + name }
         if name.count > 80 { name = String(name.prefix(80)) }
-        return name + ".tendies"
+        return name + "." + fileExtension
     }
 }
