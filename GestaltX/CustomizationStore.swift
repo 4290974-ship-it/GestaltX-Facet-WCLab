@@ -461,3 +461,202 @@ actor CustomizationStore {
         return try listWallpapers()
     }
 }
+
+// MARK: - Packages already imported into Wallive
+
+struct ScannedWallpaperPackage: Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+    let path: String
+    let accessRoot: String
+    let sourceName: String
+    let byteCount: Int64
+    let modifiedAt: Date?
+}
+
+struct ScannedWallpaperReport: Sendable {
+    let packages: [ScannedWallpaperPackage]
+    let errors: [String]
+}
+
+/// Read-only discovery of wallpaper packs already imported into Wallive. This
+/// does not import, install, or modify anything in Wallive; it only locates its
+/// TendiesPackages store so the same archives can be exported from the Lab.
+enum ScannedWallpaperScanner {
+    private static let knownIdentifiers: Set<String> = [
+        "com.funnnew.ios.skep.worker",
+        "com.mutually.wallpaper",
+        "com.ezt.wallpp.hd4k"
+    ]
+    private static let packageExtensions: Set<String> = ["tendies", "wallive"]
+    private static let maximumPackages = 200
+    private static let maximumPackageSize = 2 * 1024 * 1024 * 1024
+
+    static func scan() -> ScannedWallpaperReport {
+        let raw = GXCustomizationAccess.launchApplicationInventory(true)
+        let apps = raw["applications"] as? [[String: Any]] ?? []
+        var candidates: [(id: String, name: String, hint: String?)] = []
+        var seenApplications = Set<String>()
+        for item in apps {
+            if let installed = item["installed"] as? NSNumber, !installed.boolValue { continue }
+            guard let identifier = item["identifier"] as? String, !identifier.isEmpty else { continue }
+            let displayName = (item["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let loweredName = displayName.lowercased()
+            let loweredID = identifier.lowercased()
+            guard knownIdentifiers.contains(identifier) || loweredName.contains("wallive") || loweredID.contains("wallive") else {
+                continue
+            }
+            guard seenApplications.insert(identifier).inserted else { continue }
+            candidates.append((identifier, displayName.isEmpty ? identifier : displayName, item["container"] as? String))
+        }
+
+        var packages: [ScannedWallpaperPackage] = []
+        var errors: [String] = []
+        var seenPaths = Set<String>()
+        var seenRoots = Set<String>()
+        for candidate in candidates {
+            let container = GXCustomizationAccess.applicationContainer(for: candidate.id, hint: candidate.hint)
+                ?? GXCustomizationAccess.resolveDataContainer(for: candidate.id)
+            guard let container else {
+                errors.append("\(candidate.name): data container unavailable")
+                continue
+            }
+            var roots = [normalize(container)]
+            roots.append(contentsOf: GXCustomizationAccess.applicationGroupContainers(for: candidate.id).values.map { normalize($0) })
+            for root in roots {
+                guard seenRoots.insert(root).inserted else { continue }
+                let lease = GXCustomizationAccess.acquirePath(root)
+                guard lease >= 0 else {
+                    errors.append("\(candidate.name): access denied for \(root)")
+                    continue
+                }
+                defer { worse_query_release(lease) }
+                for directory in importDirectories(under: root) {
+                    let remaining = maximumPackages - packages.count
+                    if remaining <= 0 { break }
+                    for package in packageFiles(in: directory, accessRoot: root, sourceName: candidate.name, limit: remaining)
+                    where seenPaths.insert(package.path).inserted {
+                        packages.append(package)
+                    }
+                }
+            }
+        }
+        packages.sort { lhs, rhs in
+            if let left = lhs.modifiedAt, let right = rhs.modifiedAt, left != right { return left > right }
+            if lhs.modifiedAt != nil, rhs.modifiedAt == nil { return true }
+            if lhs.modifiedAt == nil, rhs.modifiedAt != nil { return false }
+            return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+        }
+        return ScannedWallpaperReport(packages: packages, errors: errors)
+    }
+
+    static func export(_ package: ScannedWallpaperPackage) throws -> TemporaryExport {
+        let root = package.accessRoot.hasSuffix("/") ? package.accessRoot : package.accessRoot + "/"
+        guard package.path.hasPrefix(root) else {
+            throw CustomizationFailure("This package is no longer available.")
+        }
+        let lease = GXCustomizationAccess.acquirePath(package.accessRoot)
+        guard lease >= 0 else {
+            throw CustomizationFailure("The wallpaper package could not be read.")
+        }
+        defer { worse_query_release(lease) }
+        let url = URL(fileURLWithPath: package.path)
+        guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
+              values.isRegularFile == true, values.isSymbolicLink != true,
+              let size = values.fileSize, size > 0, size <= maximumPackageSize else {
+            throw CustomizationFailure("This package is no longer available.")
+        }
+        return try TemporaryExport(fileURL: url, name: exportName(package.name))
+    }
+
+    private static func normalize(_ path: String) -> String {
+        path.hasPrefix("/var/") ? "/private" + path : path
+    }
+
+    private static func isRealDirectory(_ path: String) -> Bool {
+        guard let values = try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]) else {
+            return false
+        }
+        return values.isDirectory == true && values.isSymbolicLink != true
+    }
+
+    /// Fast known locations first; if Wallive changes its layout, fall back to a
+    /// bounded breadth-first search for its package-store folder.
+    private static func importDirectories(under root: String) -> [String] {
+        let known = [
+            "TendiesPackages",
+            "Documents/TendiesPackages",
+            "Library/Application Support/TendiesPackages",
+            "Library/Application Support/Wallive/TendiesPackages",
+            "Library/Caches/TendiesPackages",
+            "tmp/TendiesPackages"
+        ]
+        var found: [String] = []
+        var visited = Set<String>()
+        for relative in known {
+            let path = root + "/" + relative
+            if isRealDirectory(path), visited.insert(path).inserted { found.append(path) }
+        }
+        if !found.isEmpty { return found }
+
+        let fm = FileManager.default
+        let storeNames: Set<String> = ["tendiespackages", "importedtendiespackages", "importedtendies"]
+        var queue: [(String, Int)] = [(root, 0)]
+        var inspected = 0
+        while !queue.isEmpty, inspected < 1200, found.count < 8 {
+            let (directory, depth) = queue.removeFirst()
+            inspected += 1
+            guard let entries = try? fm.contentsOfDirectory(at: URL(fileURLWithPath: directory),
+                                                            includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
+                                                            options: [.skipsHiddenFiles]) else { continue }
+            for entry in entries {
+                guard let values = try? entry.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+                      values.isDirectory == true, values.isSymbolicLink != true else { continue }
+                let name = entry.lastPathComponent.lowercased()
+                if storeNames.contains(name) {
+                    if visited.insert(entry.path).inserted { found.append(entry.path) }
+                    continue
+                }
+                if depth < 3 { queue.append((entry.path, depth + 1)) }
+            }
+        }
+        return found
+    }
+
+    private static func packageFiles(in directory: String, accessRoot: String, sourceName: String, limit: Int) -> [ScannedWallpaperPackage] {
+        let fm = FileManager.default
+        guard let enumerator = fm.enumerator(at: URL(fileURLWithPath: directory),
+                                             includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey],
+                                             options: [.skipsHiddenFiles]) else { return [] }
+        var packages: [ScannedWallpaperPackage] = []
+        for case let url as URL in enumerator {
+            if packages.count >= limit { break }
+            guard packageExtensions.contains(url.pathExtension.lowercased()) else { continue }
+            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey]),
+                  values.isRegularFile == true, values.isSymbolicLink != true,
+                  let size = values.fileSize, size > 0, size <= maximumPackageSize else { continue }
+            let stem = url.deletingPathExtension().lastPathComponent
+            packages.append(ScannedWallpaperPackage(
+                id: url.path,
+                name: stem.isEmpty ? url.lastPathComponent : stem,
+                path: url.path,
+                accessRoot: accessRoot,
+                sourceName: sourceName,
+                byteCount: Int64(size),
+                modifiedAt: values.contentModificationDate
+            ))
+        }
+        return packages
+    }
+
+    private static func exportName(_ raw: String) -> String {
+        var name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let invalid = CharacterSet(charactersIn: "/\\:\0").union(.controlCharacters)
+        name = name.components(separatedBy: invalid).joined(separator: "-")
+        name = name.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+        if name.isEmpty { name = "Wallpaper" }
+        if name.hasPrefix(".") { name = "Wallpaper" + name }
+        if name.count > 80 { name = String(name.prefix(80)) }
+        return name + ".tendies"
+    }
+}

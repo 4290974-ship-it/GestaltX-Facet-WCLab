@@ -117,3 +117,27 @@ Freed	已释放	已釋放	cache-cleaner
 Clean	清理	清理	cache-cleaner
 Clean Selected	清理所选	清理所選	cache-cleaner
 Tap the share button on an imported pack to export it as a .tendies archive.	点按已导入壁纸包上的“导出”按钮，即可将其导出为 .tendies 归档。	點按已匯入壁紙套件上的「匯出」按鈕，即可將其匯出為 .tendies 封存。	wallpaper-export
+Read the device MobileGestalt plist	读取本机的 MobileGestalt plist	讀取本機的 MobileGestalt plist	lab-ui
+Pair and connect this device	配对并连接此设备	配對並連接此裝置	lab-ui
+Import, apply, and export wallpaper packs	导入、应用并导出壁纸包	匯入、套用並匯出壁紙套件	lab-ui
+Replace app launch images	替换 App 启动图	替換 App 啟動畫面	lab-ui
+Replace app audio clips	替换 App 音频	替換 App 音訊	lab-ui
+Customize the Phone dialer keypad	自定义“电话”拨号键盘	自訂「電話」撥號鍵盤	lab-ui
+Clear app caches and free up space	清理 App 缓存并释放空间	清理 App 快取並釋放空間	lab-ui
+Restore the imported MobileGestalt plist	还原已导入的 MobileGestalt plist	還原已匯入的 MobileGestalt plist	lab-ui
+%d changes pending	待应用 %d 项更改	待套用 %d 項變更	lab-ui
+Review and apply pending plist changes	检查并应用待保存的 plist 更改	檢查並套用待儲存的 plist 變更	lab-ui
+Discard staged plist changes	放弃暂存的 plist 更改	捨棄暫存的 plist 變更	lab-ui
+Save a backup before writing	写入前保存一份备份	寫入前儲存一份備份	lab-ui
+Export this MobileGestalt plist	导出当前 MobileGestalt plist	匯出目前的 MobileGestalt plist	lab-ui
+View this session's log	查看本次会话日志	檢視本次工作階段日誌	lab-ui
+Imported in Wallive	Wallive 中已导入的壁纸	Wallive 中已匯入的壁紙	wallive-scan
+Scanning imported wallpapers…	正在扫描已导入的壁纸…	正在掃描已匯入的壁紙…	wallive-scan
+Reading packages already imported into Wallive. Nothing is changed.	读取 Wallive 中已导入的壁纸包，不会改动任何数据。	讀取 Wallive 中已匯入的壁紙套件，不會變更任何資料。	wallive-scan
+Automatically scans wallpaper packages already imported into Wallive on this device. Packages are read-only; exporting does not change Wallive.	打开本页时自动扫描本机 Wallive 中已导入的壁纸包；只读取，导出不会改动 Wallive。	開啟本頁時自動掃描本機 Wallive 中已匯入的壁紙套件；僅讀取，匯出不會變更 Wallive。	wallive-scan
+Scan Again	重新扫描	重新掃描	wallive-scan
+No imported wallpaper packages were found in Wallive on this device.	本机 Wallive 中未发现已导入的壁纸包。	本機 Wallive 中未發現已匯入的壁紙套件。	wallive-scan
+Found %d imported wallpaper packages on this device.	在本机发现 %d 个已导入的壁纸包。	在本機發現 %d 個已匯入的壁紙套件。	wallive-scan
+Imported in the Lab	实验室中已导入的壁纸	實驗室中已匯入的壁紙	wallive-scan
+This package is no longer available.	该壁纸包已不存在或无法读取。	該壁紙套件已不存在或無法讀取。	wallive-scan
+The wallpaper package could not be read.	无法读取该壁纸包。	無法讀取該壁紙套件。	wallive-scan

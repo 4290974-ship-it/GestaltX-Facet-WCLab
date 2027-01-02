@@ -10,6 +10,10 @@ final class CustomizationModel: ObservableObject {
     @Published private(set) var busy = false
     @Published private(set) var isPresenting = false
     @Published var wallpaperExport: TemporaryExport?
+    @Published private(set) var scannedPackages: [ScannedWallpaperPackage] = []
+    @Published private(set) var scanningPackages = false
+    @Published private(set) var scannedPackagesOnce = false
+    @Published private(set) var scanPackageNote: String?
     private var presentationOwners = Set<UUID>()
     func setPresenting(_ presenting: Bool, owner: UUID) {
         if presenting { presentationOwners.insert(owner) } else { presentationOwners.remove(owner) }
@@ -69,6 +73,34 @@ final class CustomizationModel: ObservableObject {
         guard !busy else { return }
         busy = true; defer { busy = false }
         do { wallpaperExport = try await store.exportWallpaper(pack.id) }
+        catch { message = String(format: L("Export failed: %@"), error.localizedDescription) }
+    }
+    /// Scan packages that Wallive already imported, then show them for export.
+    /// Runs automatically when Wallpaper Settings opens; nothing is written.
+    func scanImportedPackages() async {
+        guard !scanningPackages else { return }
+        scanningPackages = true
+        scanPackageNote = nil
+        defer {
+            scanningPackages = false
+            scannedPackagesOnce = true
+        }
+        let report = await Task.detached(priority: .userInitiated) { ScannedWallpaperScanner.scan() }.value
+        scannedPackages = report.packages
+        scanPackageNote = report.packages.isEmpty
+            ? L("No imported wallpaper packages were found in Wallive on this device.")
+            : String(format: L("Found %d imported wallpaper packages on this device."), report.packages.count)
+        if !report.errors.isEmpty {
+            NotificationCenter.default.post(
+                name: Notification.Name("GestaltX.worse_query.log"), object: nil,
+                userInfo: ["message": "[wallpaper-scan] " + report.errors.joined(separator: " | ")]
+            )
+        }
+    }
+    func exportScannedPackage(_ package: ScannedWallpaperPackage) async {
+        guard !busy else { return }
+        busy = true; defer { busy = false }
+        do { wallpaperExport = try ScannedWallpaperScanner.export(package) }
         catch { message = String(format: L("Export failed: %@"), error.localizedDescription) }
     }
 
@@ -256,6 +288,7 @@ struct WallpapersView: View {
     @State private var presentationOwner = UUID()
     var body: some View {
         List {
+            scannedSection
             Section {
                 Button { showsImport = true } label: { Label(L("Import Wallpaper"), systemImage: "square.and.arrow.down") }
             } footer: {
@@ -297,7 +330,7 @@ struct WallpapersView: View {
                             }
                         }.padding(.vertical, 5)
                     }
-                }
+                } header: { Text(L("Imported in the Lab")) }
             }
             Section {
                 Button { model.open("com.apple.PosterBoard") } label: { Label(L("Open Wallpaper Gallery"), systemImage: "photo.on.rectangle") }
@@ -312,7 +345,14 @@ struct WallpapersView: View {
         .navigationBarTitleDisplayMode(.inline)
         .disabled(model.busy)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { if model.busy { ProgressView() } } }
-        .task { await model.loadWallpapers() }
+        .task {
+            await model.loadWallpapers()
+            await model.scanImportedPackages()
+        }
+        .refreshable {
+            await model.loadWallpapers()
+            await model.scanImportedPackages()
+        }
         .onChange(of: showsImport || pendingApply != nil || pendingDelete != nil || pendingClear || pendingRestore || model.message != nil || model.wallpaperExport != nil, initial: true) { _, presenting in
             model.setPresenting(presenting, owner: presentationOwner)
         }
@@ -355,6 +395,63 @@ struct WallpapersView: View {
         .alert(L("GestaltX"), isPresented: Binding(get: { model.message != nil && !model.videosScreenOpen }, set: { if !$0 { model.message = nil } })) {
             Button(L("OK"), role: .cancel) { model.message = nil }
         } message: { Text(model.message ?? "") }
+    }
+    @ViewBuilder private var scannedSection: some View {
+        Section {
+            if model.scanningPackages {
+                HStack(spacing: 12) {
+                    ProgressView()
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("Scanning imported wallpapers…"))
+                        Text(L("Reading packages already imported into Wallive. Nothing is changed."))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }.padding(.vertical, 3)
+            }
+            if !model.scannedPackages.isEmpty {
+                ForEach(model.scannedPackages) { package in
+                    scannedPackageRow(package)
+                }
+            } else if !model.scanningPackages, let note = model.scanPackageNote {
+                Label {
+                    Text(note).font(.subheadline).foregroundStyle(.secondary)
+                } icon: {
+                    Image(systemName: "photo.on.rectangle.angled").foregroundStyle(.secondary)
+                }.padding(.vertical, 2)
+            }
+            if model.scannedPackagesOnce {
+                Button { Task { await model.scanImportedPackages() } } label: {
+                    Label(L("Scan Again"), systemImage: "arrow.clockwise")
+                }.disabled(model.scanningPackages)
+            }
+        } header: {
+            Text(L("Imported in Wallive"))
+        } footer: {
+            Text(L("Automatically scans wallpaper packages already imported into Wallive on this device. Packages are read-only; exporting does not change Wallive."))
+        }
+    }
+    private func scannedPackageRow(_ package: ScannedWallpaperPackage) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "photo.on.rectangle.angled")
+                .font(.system(size: 17, weight: .medium))
+                .frame(width: 42, height: 42)
+                .facetGlassSurface(cornerRadius: 11)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(package.name).font(.body).lineLimit(2)
+                Text(package.sourceName + " · " + ByteCountFormatter.string(fromByteCount: package.byteCount, countStyle: .file))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 6)
+            Button { Task { await model.exportScannedPackage(package) } } label: {
+                Label(L("Export"), systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .accessibilityLabel(L("Export"))
+        }.padding(.vertical, 3)
     }
     @ViewBuilder private func preview(_ pack: WallpaperPack) -> some View {
         if let data = model.previews[pack.id], let image = UIImage(data: data) {

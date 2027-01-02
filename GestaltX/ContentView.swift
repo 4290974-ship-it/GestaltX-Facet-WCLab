@@ -41,8 +41,6 @@ struct ContentView: View {
         TabView(selection: $selectedTab) {
             NavigationStack { tools }
                 .tabItem { Label(L("Tools"), systemImage: "square.grid.2x2") }.tag(0)
-            NavigationStack { FieldsView() }
-                .tabItem { Label(L("MG Control"), systemImage: "slider.horizontal.3") }.tag(1)
             FacetTabView()
                 .tabItem { Label(L("Facet"), systemImage: "paintbrush.pointed.fill") }.tag(2)
             WeChatLabRootView()
@@ -362,88 +360,134 @@ struct ContentView: View {
     }
 
     private var tools: some View {
-        Form {
+        List {
             Section(L("Device")) {
-                LabeledContent(L("Model"), value: model.hasDocument ? model.displayedName : UIDevice.current.model)
-                LabeledContent("iOS", value: "\(UIDevice.current.systemVersion) (\(VersionSupport.label))")
-                LabeledContent(L("Status"), value: L(model.hasDocument ? (model.sourceIsDevice ? "Connected" : "Local File") : (model.isBusy ? "Reading…" : "Not Loaded")))
+                LabInfoRow(icon: "iphone", title: L("Model"),
+                           value: model.hasDocument ? model.displayedName : UIDevice.current.model)
+                LabInfoRow(icon: "gearshape.2", title: "iOS",
+                           value: "\(UIDevice.current.systemVersion) (\(VersionSupport.label))")
+                LabInfoRow(icon: "link", title: L("Status"),
+                           value: L(model.hasDocument ? (model.sourceIsDevice ? "Connected" : "Local File") : (model.isBusy ? "Reading…" : "Not Loaded")))
                 if let document = model.working {
-                    LabeledContent("CacheExtra", value: String(document.extra.count))
+                    LabInfoRow(icon: "doc.text", title: "CacheExtra", value: String(document.extra.count))
                 }
-            }
-            Section {
                 Button { Task { await model.connect() } } label: {
-                    Label(L(model.isBusy ? "Reading…" : model.hasDocument ? "Read Again" : "Read MobileGestalt"), systemImage: "arrow.clockwise")
-                }.disabled(model.isBusy || model.changeCount > 0)
+                    ToolRow(icon: "arrow.clockwise",
+                            title: L(model.isBusy ? "Reading…" : model.hasDocument ? "Read Again" : "Read MobileGestalt"),
+                            detail: L("Read the device MobileGestalt plist"))
+                }
+                .disabled(model.isBusy || model.changeCount > 0)
             }
             Section(L("Device Pairing")) {
                 NavigationLink { DeviceConnectionView() } label: {
-                    Label(L("Pairing & Device Connection"), systemImage: "link.badge.plus")
+                    ToolRow(icon: "link.badge.plus", title: L("Pairing & Device Connection"),
+                            detail: L("Pair and connect this device"))
                 }
             }
             Section("MobileGestalt") {
                 ForEach(CapabilityCategory.allCases) { category in
                     NavigationLink { CategoryView(category: category) } label: {
-                        Label(L(category.rawValue), systemImage: category.symbol)
+                        ToolRow(icon: category.symbol, title: L(category.rawValue), detail: L(category.subtitle))
                     }
                     .disabled(!model.hasDocument || model.isBusy)
                 }
             }
             Section(L("Customization")) {
                 NavigationLink { SystemSettingsView(model: systemSettings) } label: {
-                    Label(L("System Settings"), systemImage: "gearshape")
+                    ToolRow(icon: "gearshape", title: L("System Settings"),
+                            detail: L("Add your own text at the bottom of the Lock Screen."))
                 }.disabled(model.isBusy)
                 NavigationLink { WallpapersView(model: customizations) } label: {
-                    Label(L("Wallpaper Settings"), systemImage: "photo.on.rectangle.angled")
+                    ToolRow(icon: "photo.on.rectangle.angled", title: L("Wallpaper Settings"),
+                            detail: L("Import, apply, and export wallpaper packs"))
                 }.disabled(model.isBusy)
                 NavigationLink { LaunchArtworkApplicationsView(customizations: customizations, catalog: launchCatalog) } label: {
-                    Label(L("App Launch Images"), systemImage: "app.badge")
+                    ToolRow(icon: "app.badge", title: L("App Launch Images"),
+                            detail: L("Replace app launch images"))
                 }
                 NavigationLink { AppSoundApplicationsView(customizations: customizations) } label: {
-                    Label(L("App Audio Library"), systemImage: "bell.badge")
+                    ToolRow(icon: "bell.badge", title: L("App Audio Library"),
+                            detail: L("Replace app audio clips"))
                 }.disabled(model.isBusy)
                 NavigationLink { DialerThemerView() } label: {
-                    Label(L("Dialer Themer"), systemImage: "circle.grid.3x3")
+                    ToolRow(icon: "circle.grid.3x3", title: L("Dialer Themer"),
+                            detail: L("Customize the Phone dialer keypad"))
                 }.disabled(model.isBusy)
                 NavigationLink { CacheCleanerView() } label: {
-                    Label(L("Cache Cleaner"), systemImage: "internaldrive")
+                    ToolRow(icon: "internaldrive", title: L("Cache Cleaner"),
+                            detail: L("Clear app caches and free up space"))
                 }
             }
             Section(L("Actions")) {
                 if model.snapshot?.source == .local && model.snapshot?.ownershipVerified == true {
-                    Button { asksImportedRestore = true } label: { Label(L("Restore Imported Plist"), systemImage: "arrow.uturn.backward") }
+                    Button { asksImportedRestore = true } label: {
+                        ToolRow(icon: "arrow.uturn.backward", title: L("Restore Imported Plist"),
+                                detail: L("Restore the imported MobileGestalt plist"))
+                    }
                         .disabled(!model.canRestoreImportedPlist)
                 }
                 Button { showsChanges = true } label: {
-                    HStack {
-                        Label(L("Apply Changes"), systemImage: "checkmark")
-                        Spacer()
-                        if model.changeCount > 0 { Text(String(model.changeCount)).foregroundStyle(.secondary) }
-                    }
-                    .foregroundStyle(model.changeCount == 0 || model.isBusy ? Color(uiColor: .tertiaryLabel) : Color.blue)
+                    ToolRow(icon: "checkmark", title: L("Apply Changes"),
+                            detail: model.changeCount > 0
+                                ? String(format: L("%d changes pending"), model.changeCount)
+                                : L("Review and apply pending plist changes"))
                 }
                 .disabled(model.changeCount == 0 || model.isBusy)
                 Button(role: .destructive) { model.clearStaged() } label: {
-                    Label(L("Discard Changes"), systemImage: "xmark")
-                        .foregroundStyle(model.changeCount == 0 || model.isBusy ? Color(uiColor: .tertiaryLabel) : Color.red)
+                    ToolRow(icon: "xmark", title: L("Discard Changes"),
+                            detail: L("Discard staged plist changes"))
                 }
                 .disabled(model.changeCount == 0 || model.isBusy)
-                Button { Task { await model.backup() } } label: { Label(L("Create Backup"), systemImage: "externaldrive.badge.plus") }
+                Button { Task { await model.backup() } } label: {
+                    ToolRow(icon: "externaldrive.badge.plus", title: L("Create Backup"),
+                            detail: L("Save a backup before writing"))
+                }
                     .disabled(!model.hasDocument || model.isBusy)
                 Button {
                     if let export = model.exportDocument() { presentShare(export) }
-                } label: { Label(L("Export Plist"), systemImage: "square.and.arrow.up") }
+                } label: {
+                    ToolRow(icon: "square.and.arrow.up", title: L("Export Plist"),
+                            detail: L("Export this MobileGestalt plist"))
+                }
                     .disabled(!model.hasDocument || model.isBusy)
-                Button { asksRespring = true } label: { Label(L("Respring"), systemImage: "arrow.trianglehead.2.clockwise.rotate.90") }
+                Button { asksRespring = true } label: {
+                    ToolRow(icon: "arrow.trianglehead.2.clockwise.rotate.90", title: L("Respring"),
+                            detail: L("Reload the home screen to apply system changes"))
+                }
                     .disabled(model.isBusy)
             }
             if model.needsRespring {
                 Section { Label(L("Some changes require a device restart."), systemImage: "info.circle").font(.footnote).foregroundStyle(.secondary) }
             }
-            Section { NavigationLink { SessionLogView() } label: { Label(L("Log"), systemImage: "text.alignleft") } }
+            Section {
+                NavigationLink { SessionLogView() } label: {
+                    ToolRow(icon: "text.alignleft", title: L("Log"),
+                            detail: L("View this session's log"))
+                }
+            }
         }
         .navigationTitle(L("GestaltX"))
         .toolbar { ToolbarItem(placement: .topBarTrailing) { if model.isBusy { ProgressView() } } }
+    }
+}
+
+private struct LabInfoRow: View {
+    let icon: String
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(.primary)
+                .frame(width: 34, height: 34)
+                .facetGlassSurface(cornerRadius: 10)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body).foregroundStyle(.primary)
+                Text(value).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+        }.padding(.vertical, 3)
     }
 }
 
