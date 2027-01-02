@@ -236,6 +236,162 @@ actor CustomizationStore {
         return export
     }
 
+    // MARK: - Wallive wallpapers already installed in PosterBoard
+
+    private static func installedWallpaperName(_ date: Date?, id: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        let suffix = date.map { formatter.string(from: $0) } ?? String(id.prefix(8))
+        return String(format: L("Wallive Wallpaper %@"), suffix)
+    }
+
+    /// System-installed Wallive descriptors retain a `Wallive.wallpaper`
+    /// reference in their provider content metadata. That marker lets us
+    /// distinguish them from Apple's built-in descriptors without touching
+    /// Wallive's encrypted package store.
+    private static func hasWalliveMarker(in descriptor: URL) -> Bool {
+        let fm = FileManager.default
+        let userInfoNames = [
+            "com.apple.posterkit.provider.contents.userInfo",
+            "versions/1/contents/com.apple.posterkit.provider.contents.userInfo",
+            "contents/com.apple.posterkit.provider.contents.userInfo"
+        ]
+        for relative in userInfoNames {
+            guard let data = try? Data(contentsOf: descriptor.appendingPathComponent(relative)),
+                  let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+                  let name = plist["wallpaperRepresentingFileName"] as? String,
+                  name.lowercased().contains("wallive") else { continue }
+            return true
+        }
+        for relative in ["versions/1/contents/Wallive.wallpaper", "contents/Wallive.wallpaper", "Wallive.wallpaper"] {
+            if fm.fileExists(atPath: descriptor.appendingPathComponent(relative).path) { return true }
+        }
+        guard let enumerator = fm.enumerator(at: descriptor,
+                                             includingPropertiesForKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey],
+                                             options: [.skipsHiddenFiles]) else { return false }
+        var visited = 0
+        for case let url as URL in enumerator {
+            visited += 1
+            if visited > 2000 { break }
+            if url.lastPathComponent.lowercased() == "wallive.wallpaper" { return true }
+            if url.lastPathComponent.lowercased() == "com.apple.posterkit.provider.contents.userInfo",
+               let data = try? Data(contentsOf: url),
+               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+               let name = plist["wallpaperRepresentingFileName"] as? String,
+               name.lowercased().contains("wallive") {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Read installed PosterBoard descriptors that belong to Wallive. The
+    /// returned previews are only for selection; export rebuilds a .tendies
+    /// archive from the decrypted descriptor files already on the device.
+    func installedWallpapers() throws -> [InstalledWallpaper] {
+        var found: [InstalledWallpaper] = []
+        var seen = Set<String>()
+        try access("com.apple.PosterBoard") { root in
+            for provider in [WallpaperProvider.collections, .mercury, .video] {
+                if found.count >= 24 { break }
+                let paths = (try? WallpaperPackages.providerPaths(in: root, provider: provider)) ?? []
+                for relative in paths {
+                    if found.count >= 24 { break }
+                    guard let base = try? CustomizationFiles.checked(relative, in: root),
+                          let entries = try? fm.contentsOfDirectory(at: base,
+                                                                    includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .contentModificationDateKey],
+                                                                    options: [.skipsHiddenFiles]) else { continue }
+                    for entry in entries {
+                        if found.count >= 24 { break }
+                        guard UUID(uuidString: entry.lastPathComponent) != nil,
+                              let values = try? entry.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .contentModificationDateKey]),
+                              values.isDirectory == true, values.isSymbolicLink != true else { continue }
+                        let relativePath = relative + "/" + entry.lastPathComponent
+                        guard seen.insert(relativePath).inserted, Self.hasWalliveMarker(in: entry) else { continue }
+                        let preview: Data?
+                        do { preview = try CustomizationImages.thumbnail(in: entry, size: 320) }
+                        catch { preview = nil }
+                        found.append(InstalledWallpaper(
+                            id: relativePath,
+                            name: Self.installedWallpaperName(values.contentModificationDate, id: entry.lastPathComponent),
+                            relativePath: relativePath,
+                            provider: provider,
+                            modifiedAt: values.contentModificationDate,
+                            preview: preview
+                        ))
+                    }
+                }
+            }
+        }
+        found.sort { lhs, rhs in
+            if let left = lhs.modifiedAt, let right = rhs.modifiedAt, left != right { return left > right }
+            if lhs.modifiedAt != nil, rhs.modifiedAt == nil { return true }
+            if lhs.modifiedAt == nil, rhs.modifiedAt != nil { return false }
+            return lhs.id < rhs.id
+        }
+        log("Installed Wallive wallpapers: found \(found.count).")
+        return found
+    }
+
+    private func writeInstalledArchive(descriptor source: URL, provider: WallpaperProvider, to zipURL: URL) throws {
+        let archive = try Archive(url: zipURL, accessMode: .create)
+        try archive.addEntry(with: "descriptors", fileURL: source, compressionMethod: .none)
+        let prefix: String
+        switch provider {
+        case .collections: prefix = "collection"
+        case .mercury: prefix = "mercury"
+        case .video: prefix = "video-descriptor"
+        }
+        let entryRoot = "descriptors/\(prefix)-\(UUID().uuidString)"
+        try archive.addEntry(with: entryRoot, fileURL: source, compressionMethod: .none)
+        guard let enumerator = fm.enumerator(at: source,
+                                             includingPropertiesForKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey],
+                                             options: []) else {
+            throw CustomizationFailure("This installed wallpaper could not be read.")
+        }
+        let base = Self.normalizedPath(source.path)
+        let basePrefix = base.hasSuffix("/") ? base : base + "/"
+        for case let url as URL in enumerator {
+            let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey])
+            if values.isSymbolicLink == true {
+                throw CustomizationFailure("The archive contains unsafe paths or links.")
+            }
+            guard values.isDirectory == true || values.isRegularFile == true else { continue }
+            let child = Self.normalizedPath(url.path)
+            guard child.hasPrefix(basePrefix) else {
+                throw CustomizationFailure("The archive contains unsafe paths or links.")
+            }
+            let relative = String(child.dropFirst(basePrefix.count))
+            guard !relative.isEmpty else { continue }
+            _ = try CustomizationFiles.relative(relative)
+            try archive.addEntry(with: entryRoot + "/" + relative, fileURL: url,
+                                 compressionMethod: values.isDirectory == true ? .none : .deflate)
+        }
+    }
+
+    func exportInstalledWallpaper(_ wallpaper: InstalledWallpaper) throws -> TemporaryExport {
+        let work = fm.temporaryDirectory.appendingPathComponent("GX-InstalledWallpaperExport-\(UUID().uuidString)", isDirectory: true)
+        try fm.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: work) }
+        let zipURL = work.appendingPathComponent("export.tendies")
+        try access("com.apple.PosterBoard") { root in
+            let paths = (try? WallpaperPackages.providerPaths(in: root, provider: wallpaper.provider)) ?? []
+            guard paths.contains(where: { wallpaper.relativePath.hasPrefix($0 + "/") }) else {
+                throw CustomizationFailure("This installed wallpaper is no longer available. Apply it in Wallive again and rescan.")
+            }
+            let source = try CustomizationFiles.checked(wallpaper.relativePath, in: root)
+            let values = try source.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard values.isDirectory == true, values.isSymbolicLink != true, Self.hasWalliveMarker(in: source) else {
+                throw CustomizationFailure("This installed wallpaper is no longer available. Apply it in Wallive again and rescan.")
+            }
+            try writeInstalledArchive(descriptor: source, provider: wallpaper.provider, to: zipURL)
+        }
+        let export = try TemporaryExport(fileURL: zipURL, name: exportFileName(wallpaper.name))
+        log("Wallpapers: exported an installed Wallive wallpaper as \(export.url.lastPathComponent).")
+        return export
+    }
+
     func wallpaperPreview(_ id: UUID) throws -> Data? {
         guard let name = try loadPack(id).preview else { return nil }
         return try CustomizationFiles.read(CustomizationFiles.checked(name, in: folder(id)))
@@ -460,6 +616,15 @@ actor CustomizationStore {
         log("Wallpapers: restored original PosterBoard files and removed GestaltX-added descriptors.")
         return try listWallpapers()
     }
+}
+
+struct InstalledWallpaper: Identifiable, Sendable {
+    let id: String
+    let name: String
+    let relativePath: String
+    let provider: WallpaperProvider
+    let modifiedAt: Date?
+    let preview: Data?
 }
 
 // MARK: - Packages already imported into Wallive

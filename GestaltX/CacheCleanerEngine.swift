@@ -109,6 +109,7 @@ enum CacheCleanerEngine {
         progress(.readingNames)
         let raw = GXCustomizationAccess.launchApplicationInventory(true)
         let items = raw["applications"] as? [[String: Any]] ?? []
+        let displayNames = GXCustomizationAccess.applicationDisplayNames() as? [String: String] ?? [:]
         CacheCleanerDiagnostics.log("scan: inventory count=\(items.count) complete=\(raw["complete"] ?? "?")")
         let ownBundle = Bundle.main.bundleIdentifier ?? ""
         var jobs: [(id: String, name: String, container: String)] = []
@@ -133,7 +134,19 @@ enum CacheCleanerEngine {
             }
             if id == ownBundle { continue }
             guard seen.insert(container).inserted else { continue }
-            let name = (item["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? id
+            let rawName = (item["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let mappedName = displayNames[id]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let bundleName = Self.appBundleDisplayName(item["bundle"] as? String) ?? ""
+            let name: String
+            if !rawName.isEmpty, rawName != id {
+                name = rawName
+            } else if !mappedName.isEmpty, mappedName != id {
+                name = mappedName
+            } else if !bundleName.isEmpty, bundleName != id {
+                name = bundleName
+            } else {
+                name = id
+            }
             jobs.append((id, name, container))
         }
         guard !jobs.isEmpty else {
@@ -190,6 +203,26 @@ enum CacheCleanerEngine {
         }
         CacheCleanerDiagnostics.log("scan: done checked=\(result.checked) rows=\(result.apps.count) limited=\(result.limited) skipped=\(result.skipped)")
         return result
+    }
+
+    /// LaunchServices often returns only bundle identifiers for sideloaded or
+    /// restricted apps. The app bundle itself still carries its display name;
+    /// try the localized Info.plist, then fall back to the base name.
+    private static func appBundleDisplayName(_ rawPath: String?) -> String? {
+        guard let rawPath, !rawPath.isEmpty else { return nil }
+        let path = rawPath.hasPrefix("/var/") ? "/private" + rawPath : rawPath
+        guard let bundle = Bundle(path: path) else { return nil }
+        for key in ["CFBundleDisplayName", "CFBundleName"] {
+            if let localized = bundle.localizedInfoDictionary?[key] as? String {
+                let trimmed = localized.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty { return trimmed }
+            }
+            if let base = bundle.object(forInfoDictionaryKey: key) as? String {
+                let trimmed = base.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty { return trimmed }
+            }
+        }
+        return nil
     }
 
     private static func scanLegacy(progress: @escaping @Sendable (CacheCleanerStage) -> Void,

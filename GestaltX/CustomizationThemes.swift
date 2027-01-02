@@ -112,13 +112,13 @@ enum CustomizationImages {
         guard CGImageDestinationFinalize(destination) else { throw CustomizationFailure("This pack contains no compatible wallpapers.") }
         return output as Data
     }
-    static func thumbnail(in root: URL) throws -> Data? {
+    static func thumbnail(in root: URL, size: Int = 640) throws -> Data? {
         guard let iterator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey], options: [.skipsHiddenFiles]) else { return nil }
         for case let url as URL in iterator {
             guard ["png", "jpg", "jpeg", "heic"].contains(url.pathExtension.lowercased()),
                   let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
                   values.isRegularFile == true, (values.fileSize ?? Int.max) < 12 * 1024 * 1024 else { continue }
-            if let result = try? png(CustomizationFiles.read(url), size: 640) { return result }
+            if let result = try? png(CustomizationFiles.read(url), size: size) { return result }
         }
         return nil
     }

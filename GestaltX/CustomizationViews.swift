@@ -14,6 +14,10 @@ final class CustomizationModel: ObservableObject {
     @Published private(set) var scanningPackages = false
     @Published private(set) var scannedPackagesOnce = false
     @Published private(set) var scanPackageNote: String?
+    @Published private(set) var installedWallpapers: [InstalledWallpaper] = []
+    @Published private(set) var scanningInstalledWallpapers = false
+    @Published private(set) var installedWallpapersOnce = false
+    @Published private(set) var installedWallpaperNote: String?
     private var presentationOwners = Set<UUID>()
     func setPresenting(_ presenting: Bool, owner: UUID) {
         if presenting { presentationOwners.insert(owner) } else { presentationOwners.remove(owner) }
@@ -101,6 +105,34 @@ final class CustomizationModel: ObservableObject {
         guard !busy else { return }
         busy = true; defer { busy = false }
         do { wallpaperExport = try ScannedWallpaperScanner.export(package) }
+        catch { message = String(format: L("Export failed: %@"), error.localizedDescription) }
+    }
+    /// Read Wallive wallpapers that are already installed in PosterBoard and
+    /// prepare them for `.tendies` export. This never touches Wallive's
+    /// encrypted packages; it only repackages decrypted system descriptors.
+    func scanInstalledWallpapers() async {
+        guard !scanningInstalledWallpapers else { return }
+        scanningInstalledWallpapers = true
+        installedWallpaperNote = nil
+        defer {
+            scanningInstalledWallpapers = false
+            installedWallpapersOnce = true
+        }
+        do {
+            let found = try await store.installedWallpapers()
+            installedWallpapers = found
+            installedWallpaperNote = found.isEmpty
+                ? L("No installed Wallive wallpapers were found. Apply one in Wallive first, then scan again.")
+                : String(format: L("Found %d installed Wallive wallpapers."), found.count)
+        } catch {
+            installedWallpapers = []
+            installedWallpaperNote = String(format: L("Could not scan installed wallpapers: %@"), error.localizedDescription)
+        }
+    }
+    func exportInstalledWallpaper(_ wallpaper: InstalledWallpaper) async {
+        guard !busy else { return }
+        busy = true; defer { busy = false }
+        do { wallpaperExport = try await store.exportInstalledWallpaper(wallpaper) }
         catch { message = String(format: L("Export failed: %@"), error.localizedDescription) }
     }
 
@@ -288,6 +320,7 @@ struct WallpapersView: View {
     @State private var presentationOwner = UUID()
     var body: some View {
         List {
+            installedSection
             scannedSection
             Section {
                 Button { showsImport = true } label: { Label(L("Import Wallpaper"), systemImage: "square.and.arrow.down") }
@@ -345,12 +378,12 @@ struct WallpapersView: View {
         .navigationBarTitleDisplayMode(.inline)
         .disabled(model.busy)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { if model.busy { ProgressView() } } }
-        .task {
-            await model.loadWallpapers()
-            await model.scanImportedPackages()
-        }
+        .task { await model.loadWallpapers() }
+        .task { await model.scanInstalledWallpapers() }
+        .task { await model.scanImportedPackages() }
         .refreshable {
             await model.loadWallpapers()
+            await model.scanInstalledWallpapers()
             await model.scanImportedPackages()
         }
         .onChange(of: showsImport || pendingApply != nil || pendingDelete != nil || pendingClear || pendingRestore || model.message != nil || model.wallpaperExport != nil, initial: true) { _, presenting in
@@ -395,6 +428,69 @@ struct WallpapersView: View {
         .alert(L("GestaltX"), isPresented: Binding(get: { model.message != nil && !model.videosScreenOpen }, set: { if !$0 { model.message = nil } })) {
             Button(L("OK"), role: .cancel) { model.message = nil }
         } message: { Text(model.message ?? "") }
+    }
+    @ViewBuilder private var installedSection: some View {
+        Section {
+            if model.scanningInstalledWallpapers {
+                HStack(spacing: 12) {
+                    ProgressView()
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("Scanning installed wallpapers…"))
+                        Text(L("Reading decrypted PosterBoard descriptors installed by Wallive. Nothing is changed."))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }.padding(.vertical, 3)
+            }
+            if !model.installedWallpapers.isEmpty {
+                ForEach(model.installedWallpapers) { wallpaper in
+                    installedWallpaperRow(wallpaper)
+                }
+            } else if !model.scanningInstalledWallpapers, let note = model.installedWallpaperNote {
+                Label {
+                    Text(note).font(.subheadline).foregroundStyle(.secondary)
+                } icon: {
+                    Image(systemName: "photo.on.rectangle.angled").foregroundStyle(.secondary)
+                }.padding(.vertical, 2)
+            }
+            if model.installedWallpapersOnce {
+                Button { Task { await model.scanInstalledWallpapers() } } label: {
+                    Label(L("Scan Again"), systemImage: "arrow.clockwise")
+                }.disabled(model.scanningInstalledWallpapers)
+            }
+        } header: {
+            Text(L("Installed Wallive Wallpapers"))
+        } footer: {
+            Text(L("Exporting repackages the installed PosterBoard descriptors as a new .tendies archive. It does not decrypt Wallive's encrypted packages."))
+        }
+    }
+    private func installedWallpaperRow(_ wallpaper: InstalledWallpaper) -> some View {
+        HStack(spacing: 12) {
+            Group {
+                if let data = wallpaper.preview, let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color(uiColor: .tertiarySystemFill))
+                        .overlay { Image(systemName: "photo.on.rectangle.angled").foregroundStyle(.secondary) }
+                }
+            }
+            .frame(width: 54, height: 92)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(wallpaper.name).font(.body).lineLimit(2)
+                Text(L("Installed in the system"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 6)
+            Button { Task { await model.exportInstalledWallpaper(wallpaper) } } label: {
+                Label(L("Export .tendies"), systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .accessibilityLabel(L("Export .tendies"))
+        }.padding(.vertical, 5)
     }
     @ViewBuilder private var scannedSection: some View {
         Section {

@@ -45,6 +45,7 @@ struct LiquidGlassAppIcon: View {
 @MainActor
 final class AppIconStore: ObservableObject {
     @Published private(set) var icons: [String: UIImage] = [:]
+    @Published private(set) var names: [String: String] = [:]
 
     /// App Store listing artwork bundled with GestaltX for the one-tap capable
     /// apps. The lookup API's artwork is keyed by the app's store bundle ID.
@@ -60,6 +61,30 @@ final class AppIconStore: ObservableObject {
         "com.dianping.dpscope": "lg-app-dianping",
         "com.zhiliaoapp.musically": "lg-app-tiktok",
         "com.ss.iphone.ugc.Ame": "lg-app-tiktok",
+    ]
+
+    /// Used when LaunchServices cannot return a localized name for a
+    /// sideloaded or restricted app. Other names come from the App Store
+    /// lookup that already supplies the icons.
+    static let bundledNames: [String: String] = [
+        "com.tencent.xin": "微信",
+        "com.tencent.mqq": "QQ",
+        "com.atebits.Tweetie2": "X",
+        "com.sina.weibo": "微博",
+        "com.taobao.taobao4iphone": "淘宝",
+        "com.xingin.discover": "小红书",
+        "tv.danmaku.bilianime": "哔哩哔哩",
+        "com.bilibili.inter": "哔哩哔哩",
+        "com.dianping.dpscope": "大众点评",
+        "com.zhiliaoapp.musically": "TikTok",
+        "com.ss.iphone.ugc.Ame": "TikTok",
+        "com.ss.iphone.ugc.Aweme": "抖音",
+        "com.soda.music": "汽水音乐",
+        "com.tencent.jkchess": "金铲铲之战",
+        "com.360buy.jdmobile": "京东",
+        "com.tencent.ied.app.lolbible": "掌上英雄联盟",
+        "com.meituan.imeituan": "美团",
+        "com.phoenix.video": "红果短剧"
     ]
 
     private var loading: Set<String> = []
@@ -80,6 +105,11 @@ final class AppIconStore: ObservableObject {
                 icons[bundleID] = image
             }
         }
+        if let data = try? Data(contentsOf: cacheDirectory.appendingPathComponent("store-names.json")),
+           let stored = try? JSONDecoder().decode([String: String].self, from: data) {
+            names = stored
+        }
+        for (bundleID, name) in Self.bundledNames { names[bundleID] = name }
     }
 
     func load(bundleIDs: [String], allowNetwork: Bool) {
@@ -90,7 +120,9 @@ final class AppIconStore: ObservableObject {
             }
         }
         guard allowNetwork else { return }
-        let need = wanted.filter { icons[$0] == nil && !attempted.contains($0) && !loading.contains($0) }
+        let need = wanted.filter {
+            (icons[$0] == nil || names[$0] == nil) && !attempted.contains($0) && !loading.contains($0)
+        }
         guard !need.isEmpty else { return }
         loading.formUnion(need)
         attempted.formUnion(need)
@@ -99,12 +131,17 @@ final class AppIconStore: ObservableObject {
             let fetched = await AppIconLoader.fetch(bundleIDs: ids)
             await MainActor.run {
                 guard let self else { return }
-                for (bundleID, data) in fetched {
+                for (bundleID, data) in fetched.icons {
                     if let image = UIImage(data: data) {
                         self.icons[bundleID] = image
                         Self.writeCache(data, bundleID: bundleID, in: self.cacheDirectory)
                     }
                 }
+                for (bundleID, rawName) in fetched.names {
+                    let name = Self.cleanedName(rawName)
+                    if !name.isEmpty { self.names[bundleID] = name }
+                }
+                Self.writeNames(self.names, in: self.cacheDirectory)
                 for bundleID in ids { self.loading.remove(bundleID) }
             }
         }
@@ -139,6 +176,26 @@ final class AppIconStore: ObservableObject {
         guard data.count <= 2 * 1024 * 1024 else { return }
         try? data.write(to: cacheURL(bundleID, in: directory), options: .atomic)
     }
+
+    private static func writeNames(_ names: [String: String], in directory: URL) {
+        guard let data = try? JSONEncoder().encode(names) else { return }
+        try? data.write(to: directory.appendingPathComponent("store-names.json"), options: .atomic)
+    }
+
+    private static func cleanedName(_ raw: String) -> String {
+        var name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        for separator in [" - ", " — ", " – "] {
+            if let range = name.range(of: separator) {
+                let head = String(name[..<range.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+                if head.count >= 2 { name = head; break }
+            }
+        }
+        if let dash = name.firstIndex(of: "-") {
+            let head = String(name[..<dash]).trimmingCharacters(in: .whitespacesAndNewlines)
+            if head.count >= 2, head.count <= 12 { name = head }
+        }
+        return name
+    }
 }
 
 private enum AppIconLoader {
@@ -150,12 +207,18 @@ private enum AppIconLoader {
         let bundleId: String
         let artworkUrl512: String?
         let artworkUrl100: String?
+        let trackName: String?
     }
 
-    static func fetch(bundleIDs: [String]) async -> [String: Data] {
-        guard !bundleIDs.isEmpty else { return [:] }
+    struct Assets: Sendable {
+        var icons: [String: Data] = [:]
+        var names: [String: String] = [:]
+    }
+
+    static func fetch(bundleIDs: [String]) async -> Assets {
+        var assets = Assets()
+        guard !bundleIDs.isEmpty else { return assets }
         var remaining = Set(bundleIDs)
-        var found: [String: Data] = [:]
         // The CN and US storefronts cover the apps supported by this tool and
         // most other region-specific apps without needing a region picker.
         for country in ["cn", "us"] where !remaining.isEmpty {
@@ -164,17 +227,24 @@ private enum AppIconLoader {
                 let chunk = Array(ids[chunkStart..<min(chunkStart + 40, ids.count)])
                 let items = await lookup(chunk, country: country)
                 for item in items where remaining.contains(item.bundleId) {
-                    guard let route = item.artworkUrl512 ?? item.artworkUrl100,
-                          let url = URL(string: route),
-                          let data = await download(url),
-                          data.count > 128, data.count <= 2 * 1024 * 1024 else { continue }
-                    found[item.bundleId] = data
-                    remaining.remove(item.bundleId)
+                    if assets.names[item.bundleId] == nil, let name = item.trackName, !name.isEmpty {
+                        assets.names[item.bundleId] = name
+                    }
+                    if assets.icons[item.bundleId] == nil,
+                       let route = item.artworkUrl512 ?? item.artworkUrl100,
+                       let url = URL(string: route),
+                       let data = await download(url),
+                       data.count > 128, data.count <= 2 * 1024 * 1024 {
+                        assets.icons[item.bundleId] = data
+                    }
+                    if assets.names[item.bundleId] != nil, assets.icons[item.bundleId] != nil {
+                        remaining.remove(item.bundleId)
+                    }
                 }
                 if remaining.isEmpty { break }
             }
         }
-        return found
+        return assets
     }
 
     private static func lookup(_ bundleIDs: [String], country: String) async -> [Item] {

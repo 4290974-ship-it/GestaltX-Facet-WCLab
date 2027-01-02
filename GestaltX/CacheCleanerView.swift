@@ -176,6 +176,8 @@ final class CacheCleanerModel: ObservableObject {
 
 struct CacheCleanerView: View {
     @StateObject private var model = CacheCleanerModel()
+    @StateObject private var icons = AppIconStore()
+    @AppStorage("liquidglass.fetchStoreIcons") private var fetchStoreIcons = true
     @State private var search = ""
     @State private var askClean = false
 
@@ -183,9 +185,13 @@ struct CacheCleanerView: View {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return model.rows }
         return model.rows.filter {
-            $0.app.name.localizedCaseInsensitiveContains(query) ||
+            appName($0).localizedCaseInsensitiveContains(query) ||
             $0.app.id.localizedCaseInsensitiveContains(query)
         }
+    }
+    private func appName(_ row: CacheCleanerRow) -> String {
+        if let name = icons.names[row.app.id], !name.isEmpty { return name }
+        return row.app.name
     }
 
     var body: some View {
@@ -261,11 +267,12 @@ struct CacheCleanerView: View {
                         Button {
                             model.toggle(row.id)
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: 10) {
                                 Image(systemName: row.selected ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(row.selected ? Color.accentColor : Color.secondary)
+                                LiquidGlassAppIcon(image: icons.icons[row.app.id], size: 40)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(row.app.name).lineLimit(1)
+                                    Text(appName(row)).lineLimit(1)
                                     Text(row.app.id).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                     Text("Library/Caches \(CacheCleanerFormat.bytes(row.app.cachesBytes)) · tmp \(CacheCleanerFormat.bytes(row.app.tempBytes))")
                                         .font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
@@ -311,6 +318,12 @@ struct CacheCleanerView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $search, prompt: L("Search apps or Bundle ID"))
         .task { model.scanIfNeeded() }
+        .onChange(of: model.rows.map(\.id), initial: true) { _, ids in
+            icons.load(bundleIDs: ids, allowNetwork: fetchStoreIcons)
+        }
+        .onChange(of: fetchStoreIcons) { _, allowNetwork in
+            icons.load(bundleIDs: model.rows.map(\.id), allowNetwork: allowNetwork)
+        }
         .alert(L("Clean selected caches?"), isPresented: $askClean) {
             Button(L("Cancel"), role: .cancel) {}
             Button(L("Clean"), role: .destructive) { model.cleanSelected() }
