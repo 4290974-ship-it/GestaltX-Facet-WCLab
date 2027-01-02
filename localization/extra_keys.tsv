@@ -133,14 +133,18 @@ Export this MobileGestalt plist	导出当前 MobileGestalt plist	匯出目前的
 View this session's log	查看本次会话日志	檢視本次工作階段日誌	lab-ui
 Scan Again	重新扫描	重新掃描	wallive-scan
 Imported in the Lab	实验室中已导入的壁纸	實驗室中已匯入的壁紙	wallive-scan
-Wallive Wallpaper %@	Wallive 壁纸 %@	Wallive 壁紙 %@	installed-wallpaper
-No installed Wallive wallpapers were found. Apply one in Wallive first, then scan again.	未发现安装到系统的 Wallive 壁纸。请先在 Wallive 中应用一张，再重新扫描。	未發現安裝到系統的 Wallive 壁紙。請先在 Wallive 中套用一張，再重新掃描。	installed-wallpaper
-Found %d installed Wallive wallpapers.	发现 %d 张已安装的 Wallive 壁纸。	發現 %d 張已安裝的 Wallive 壁紙。	installed-wallpaper
+Wallive Wallpaper %@	交互壁纸 %@	互動壁紙 %@	installed-wallpaper
+No installed Wallive wallpapers were found. Apply one in Wallive first, then scan again.	未发现安装到系统的交互壁纸。请先在交互壁纸中应用一张，再重新扫描。	未發現安裝到系統的互動壁紙。請先在互動壁紙中套用一張，再重新掃描。	installed-wallpaper
+Found %d installed Wallive wallpapers.	发现 %d 张已安装的交互壁纸。	發現 %d 張已安裝的互動壁紙。	installed-wallpaper
 Could not scan installed wallpapers: %@	无法扫描已安装壁纸：%@	無法掃描已安裝壁紙：%@	installed-wallpaper
-Scanning installed wallpapers…	正在扫描已安装的 Wallive 壁纸…	正在掃描已安裝的 Wallive 壁紙…	installed-wallpaper
-Reading decrypted PosterBoard descriptors installed by Wallive. Nothing is changed.	读取 Wallive 安装到系统后已解密的 PosterBoard 描述文件，不会改动任何数据。	讀取 Wallive 安裝到系統後已解密的 PosterBoard 描述檔，不會變更任何資料。	installed-wallpaper
-Installed Wallive Wallpapers	系统已安装的 Wallive 壁纸	系統已安裝的 Wallive 壁紙	installed-wallpaper
-Exporting repackages the installed PosterBoard descriptors as a new .tendies archive. It does not decrypt Wallive's encrypted packages.	导出会把 PosterBoard 的已安装描述文件重新打包成新的 .tendies 归档；不会解密 Wallive 的加密包。	匯出會把 PosterBoard 的已安裝描述檔重新打包成新的 .tendies 封存；不會解密 Wallive 的加密套件。	installed-wallpaper
+Scanning installed wallpapers…	正在扫描已安装的交互壁纸…	正在掃描已安裝的互動壁紙…	installed-wallpaper
+Reading decrypted PosterBoard descriptors installed by Wallive. Nothing is changed.	读取交互壁纸安装到系统后已解密的 PosterBoard 描述文件，不会改动任何数据。	讀取互動壁紙安裝到系統後已解密的 PosterBoard 描述檔，不會變更任何資料。	installed-wallpaper
+Installed Wallive Wallpapers	系统已安装的交互壁纸	系統已安裝的互動壁紙	installed-wallpaper
+Exporting repackages the installed PosterBoard descriptors as a new .tendies archive. It does not decrypt Wallive's encrypted packages.	导出会把 PosterBoard 的已安装描述文件重新打包成新的 .tendies 归档；不会解密交互壁纸的加密包。	匯出會把 PosterBoard 的已安裝描述檔重新打包成新的 .tendies 封存；不會解密互動壁紙的加密套件。	installed-wallpaper
 Installed in the system	系统已安装	系統已安裝	installed-wallpaper
-This installed wallpaper is no longer available. Apply it in Wallive again and rescan.	这张已安装壁纸已不可用，请在 Wallive 中重新应用后再扫描。	這張已安裝壁紙已不可用，請在 Wallive 中重新套用後再掃描。	installed-wallpaper
+This installed wallpaper is no longer available. Apply it in Wallive again and rescan.	这张已安装壁纸已不可用，请在交互壁纸中重新应用后再扫描。	這張已安裝壁紙已不可用，請在互動壁紙中重新套用後再掃描。	installed-wallpaper
 This installed wallpaper could not be read.	无法读取这张已安装壁纸。	無法讀取這張已安裝壁紙。	installed-wallpaper
+Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify.	已移除所选已安装壁纸。请刷新 SpringBoard 或打开系统壁纸图库确认。	已移除所選已安裝壁紙。請重新整理 SpringBoard 或開啟系統壁紙圖庫確認。	installed-wallpaper
+Could not delete the installed wallpaper: %@	无法删除该已安装壁纸：%@	無法刪除該已安裝壁紙：%@	installed-wallpaper
+Delete the installed Wallive wallpaper?	删除这张已安装的交互壁纸？	刪除這張已安裝的互動壁紙？	installed-wallpaper
+This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward.	这会从 PosterBoard 中移除所选壁纸的描述文件，无法撤销；如果它正在使用，请重新选择一张壁纸或注销后生效。	這會從 PosterBoard 中移除所選壁紙的描述檔，無法復原；如果它正在使用，請重新選擇一張壁紙或登出後生效。	installed-wallpaper

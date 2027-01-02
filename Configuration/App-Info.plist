@@ -98,7 +98,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos for Wallet card artwork, app icons, wallpapers and AI desktop organization.</string>
 	<key>GXMergeBuild</key>
-	<string>Facet 0.2.6 + WCLab 2.0.5 + auto-carrier + cache-scan-fix + badge-controls-fix + carrier-name-preserve + glass-gray-scan + glass-control-speed-icons + lab-name-export-speed + visible-export + scan-imported-facet-ui + installed-tendies-cache-icons + simpler-wallpaper-export</string>
+	<string>Facet 0.2.6 + WCLab 2.0.5 + auto-carrier + cache-scan-fix + badge-controls-fix + carrier-name-preserve + glass-gray-scan + glass-control-speed-icons + lab-name-export-speed + visible-export + scan-imported-facet-ui + installed-tendies-cache-icons + simpler-wallpaper-export + installed-delete + interactive-wallpaper-name</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>GestaltX pairs with this device over the local network to read which app plays each notification sound. Capture only runs when you start it.</string>
 	<key>NSBonjourServices</key>

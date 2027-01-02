@@ -47472,19 +47472,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wallive 壁纸 %@"
+            "value": "交互壁纸 %@"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wallive 壁紙 %@"
+            "value": "互動壁紙 %@"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wallive 壁紙 %@"
+            "value": "互動壁紙 %@"
           }
         },
         "vi": {
@@ -47542,19 +47542,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未发现安装到系统的 Wallive 壁纸。请先在 Wallive 中应用一张，再重新扫描。"
+            "value": "未发现安装到系统的交互壁纸。请先在交互壁纸中应用一张，再重新扫描。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "未發現安裝到系統的 Wallive 壁紙。請先在 Wallive 中套用一張，再重新掃描。"
+            "value": "未發現安裝到系統的互動壁紙。請先在互動壁紙中套用一張，再重新掃描。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "未發現安裝到系統的 Wallive 壁紙。請先在 Wallive 中套用一張，再重新掃描。"
+            "value": "未發現安裝到系統的互動壁紙。請先在互動壁紙中套用一張，再重新掃描。"
           }
         },
         "vi": {
@@ -47612,19 +47612,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "发现 %d 张已安装的 Wallive 壁纸。"
+            "value": "发现 %d 张已安装的交互壁纸。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "發現 %d 張已安裝的 Wallive 壁紙。"
+            "value": "發現 %d 張已安裝的互動壁紙。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "發現 %d 張已安裝的 Wallive 壁紙。"
+            "value": "發現 %d 張已安裝的互動壁紙。"
           }
         },
         "vi": {
@@ -47752,19 +47752,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在扫描已安装的 Wallive 壁纸…"
+            "value": "正在扫描已安装的交互壁纸…"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在掃描已安裝的 Wallive 壁紙…"
+            "value": "正在掃描已安裝的互動壁紙…"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在掃描已安裝的 Wallive 壁紙…"
+            "value": "正在掃描已安裝的互動壁紙…"
           }
         },
         "vi": {
@@ -47822,19 +47822,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "读取 Wallive 安装到系统后已解密的 PosterBoard 描述文件，不会改动任何数据。"
+            "value": "读取交互壁纸安装到系统后已解密的 PosterBoard 描述文件，不会改动任何数据。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "讀取 Wallive 安裝到系統後已解密的 PosterBoard 描述檔，不會變更任何資料。"
+            "value": "讀取互動壁紙安裝到系統後已解密的 PosterBoard 描述檔，不會變更任何資料。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "讀取 Wallive 安裝到系統後已解密的 PosterBoard 描述檔，不會變更任何資料。"
+            "value": "讀取互動壁紙安裝到系統後已解密的 PosterBoard 描述檔，不會變更任何資料。"
           }
         },
         "vi": {
@@ -47892,19 +47892,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "系统已安装的 Wallive 壁纸"
+            "value": "系统已安装的交互壁纸"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "系統已安裝的 Wallive 壁紙"
+            "value": "系統已安裝的互動壁紙"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "系統已安裝的 Wallive 壁紙"
+            "value": "系統已安裝的互動壁紙"
           }
         },
         "vi": {
@@ -47962,19 +47962,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导出会把 PosterBoard 的已安装描述文件重新打包成新的 .tendies 归档；不会解密 Wallive 的加密包。"
+            "value": "导出会把 PosterBoard 的已安装描述文件重新打包成新的 .tendies 归档；不会解密交互壁纸的加密包。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "匯出會把 PosterBoard 的已安裝描述檔重新打包成新的 .tendies 封存；不會解密 Wallive 的加密套件。"
+            "value": "匯出會把 PosterBoard 的已安裝描述檔重新打包成新的 .tendies 封存；不會解密互動壁紙的加密套件。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "匯出會把 PosterBoard 的已安裝描述檔重新打包成新的 .tendies 封存；不會解密 Wallive 的加密套件。"
+            "value": "匯出會把 PosterBoard 的已安裝描述檔重新打包成新的 .tendies 封存；不會解密互動壁紙的加密套件。"
           }
         },
         "vi": {
@@ -48102,19 +48102,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这张已安装壁纸已不可用，请在 Wallive 中重新应用后再扫描。"
+            "value": "这张已安装壁纸已不可用，请在交互壁纸中重新应用后再扫描。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "這張已安裝壁紙已不可用，請在 Wallive 中重新套用後再掃描。"
+            "value": "這張已安裝壁紙已不可用，請在互動壁紙中重新套用後再掃描。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "這張已安裝壁紙已不可用，請在 Wallive 中重新套用後再掃描。"
+            "value": "這張已安裝壁紙已不可用，請在互動壁紙中重新套用後再掃描。"
           }
         },
         "vi": {
@@ -48227,6 +48227,286 @@
           "stringUnit": {
             "state": "translated",
             "value": "This installed wallpaper could not be read."
+          }
+        }
+      }
+    },
+    "Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除所选已安装壁纸。请刷新 SpringBoard 或打开系统壁纸图库确认。"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除所選已安裝壁紙。請重新整理 SpringBoard 或開啟系統壁紙圖庫確認。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除所選已安裝壁紙。請重新整理 SpringBoard 或開啟系統壁紙圖庫確認。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify."
+          }
+        }
+      }
+    },
+    "Could not delete the installed wallpaper: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the installed wallpaper: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法删除该已安装壁纸：%@"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法刪除該已安裝壁紙：%@"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法刪除該已安裝壁紙：%@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the installed wallpaper: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the installed wallpaper: %@"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the installed wallpaper: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the installed wallpaper: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the installed wallpaper: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the installed wallpaper: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the installed wallpaper: %@"
+          }
+        }
+      }
+    },
+    "Delete the installed Wallive wallpaper?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the installed Wallive wallpaper?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这张已安装的交互壁纸？"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除這張已安裝的互動壁紙？"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除這張已安裝的互動壁紙？"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the installed Wallive wallpaper?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the installed Wallive wallpaper?"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the installed Wallive wallpaper?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the installed Wallive wallpaper?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the installed Wallive wallpaper?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the installed Wallive wallpaper?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the installed Wallive wallpaper?"
+          }
+        }
+      }
+    },
+    "This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这会从 PosterBoard 中移除所选壁纸的描述文件，无法撤销；如果它正在使用，请重新选择一张壁纸或注销后生效。"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這會從 PosterBoard 中移除所選壁紙的描述檔，無法復原；如果它正在使用，請重新選擇一張壁紙或登出後生效。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這會從 PosterBoard 中移除所選壁紙的描述檔，無法復原；如果它正在使用，請重新選擇一張壁紙或登出後生效。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward."
           }
         }
       }

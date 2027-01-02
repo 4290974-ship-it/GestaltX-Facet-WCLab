@@ -392,6 +392,28 @@ actor CustomizationStore {
         return export
     }
 
+    /// Remove exactly one Wallive-owned descriptor folder from PosterBoard.
+    /// The user confirms first; we re-check the provider path and Wallive's
+    /// marker at deletion time so a stale row can never delete another app's
+    /// or Apple's built-in wallpaper.
+    func deleteInstalledWallpaper(_ wallpaper: InstalledWallpaper) throws {
+        try access("com.apple.PosterBoard") { root in
+            let paths = (try? WallpaperPackages.providerPaths(in: root, provider: wallpaper.provider)) ?? []
+            guard paths.contains(where: { wallpaper.relativePath.hasPrefix($0 + "/") }) else {
+                throw CustomizationFailure("This installed wallpaper is no longer available. Apply it in Wallive again and rescan.")
+            }
+            let source = try CustomizationFiles.checked(wallpaper.relativePath, in: root)
+            let values = try source.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard values.isDirectory == true, values.isSymbolicLink != true, Self.hasWalliveMarker(in: source) else {
+                throw CustomizationFailure("This installed wallpaper is no longer available. Apply it in Wallive again and rescan.")
+            }
+            try fm.removeItem(at: source)
+            do { try refreshPosterBoard(root) }
+            catch { log("Wallpapers: deleted the installed wallpaper but could not request a PosterBoard refresh: \(error.localizedDescription)") }
+        }
+        log("Wallpapers: removed installed Wallive wallpaper \(wallpaper.relativePath).")
+    }
+
     func wallpaperPreview(_ id: UUID) throws -> Data? {
         guard let name = try loadPack(id).preview else { return nil }
         return try CustomizationFiles.read(CustomizationFiles.checked(name, in: folder(id)))

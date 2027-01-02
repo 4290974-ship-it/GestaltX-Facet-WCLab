@@ -103,6 +103,20 @@ final class CustomizationModel: ObservableObject {
         do { wallpaperExport = try await store.exportInstalledWallpaper(wallpaper) }
         catch { message = String(format: L("Export failed: %@"), error.localizedDescription) }
     }
+    func deleteInstalledWallpaper(_ wallpaper: InstalledWallpaper) async {
+        guard !busy else { return }
+        busy = true; defer { busy = false }
+        do {
+            try await store.deleteInstalledWallpaper(wallpaper)
+            installedWallpapers.removeAll { $0.id == wallpaper.id }
+            installedWallpaperNote = installedWallpapers.isEmpty
+                ? L("No installed Wallive wallpapers were found. Apply one in Wallive first, then scan again.")
+                : String(format: L("Found %d installed Wallive wallpapers."), installedWallpapers.count)
+            message = L("Installed wallpaper removed. Refresh SpringBoard or open the wallpaper gallery to verify.")
+        } catch {
+            message = String(format: L("Could not delete the installed wallpaper: %@"), error.localizedDescription)
+        }
+    }
 
     // MARK: Clear Collections (Pocket Poster "Reset Collections")
     var systemLanguage: String? { PosterCollections.currentLanguage() }
@@ -283,6 +297,7 @@ struct WallpapersView: View {
     @State private var showsImport = false
     @State private var pendingApply: WallpaperPack?
     @State private var pendingDelete: WallpaperPack?
+    @State private var pendingDeleteInstalled: InstalledWallpaper?
     @State private var pendingClear = false
     @State private var pendingRestore = false
     @State private var presentationOwner = UUID()
@@ -351,7 +366,7 @@ struct WallpapersView: View {
             await model.loadWallpapers()
             await model.scanInstalledWallpapers()
         }
-        .onChange(of: showsImport || pendingApply != nil || pendingDelete != nil || pendingClear || pendingRestore || model.message != nil || model.wallpaperExport != nil, initial: true) { _, presenting in
+        .onChange(of: showsImport || pendingApply != nil || pendingDelete != nil || pendingDeleteInstalled != nil || pendingClear || pendingRestore || model.message != nil || model.wallpaperExport != nil, initial: true) { _, presenting in
             model.setPresenting(presenting, owner: presentationOwner)
         }
         .onDisappear { if !showsImport { model.setPresenting(false, owner: presentationOwner) } }
@@ -378,6 +393,15 @@ struct WallpapersView: View {
             Button(L("Cancel"), role: .cancel) { pendingDelete = nil }
             Button(L("Delete"), role: .destructive) { if let pack = pendingDelete { Task { await model.deleteImportedWallpaper(pack) } }; pendingDelete = nil }
         } message: { Text(L("This only deletes the imported pack from GestaltX. Applied wallpapers will be kept.")) }
+        .alert(L("Delete the installed Wallive wallpaper?"), isPresented: Binding(get: { pendingDeleteInstalled != nil }, set: { if !$0 { pendingDeleteInstalled = nil } })) {
+            Button(L("Cancel"), role: .cancel) { pendingDeleteInstalled = nil }
+            Button(L("Delete"), role: .destructive) {
+                if let wallpaper = pendingDeleteInstalled { Task { await model.deleteInstalledWallpaper(wallpaper) } }
+                pendingDeleteInstalled = nil
+            }
+        } message: {
+            Text(L("This removes the selected wallpaper descriptor from PosterBoard. It cannot be undone; if it is currently active, choose another wallpaper or respring afterward."))
+        }
         .alert(L("Clear Collections?"), isPresented: $pendingClear) {
             Button(L("Cancel"), role: .cancel) {}
             Button(L("Clear Collections"), role: .destructive) { model.clearCollections() }
@@ -449,13 +473,28 @@ struct WallpapersView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 6)
-            Button { Task { await model.exportInstalledWallpaper(wallpaper) } } label: {
-                Label(L("Export"), systemImage: "square.and.arrow.up")
+            HStack(spacing: 8) {
+                Button { Task { await model.exportInstalledWallpaper(wallpaper) } } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 40, height: 40)
+                        .background(Color.accentColor.opacity(0.18), in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("Export"))
+                Button(role: .destructive) { pendingDeleteInstalled = wallpaper } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.red)
+                        .frame(width: 40, height: 40)
+                        .background(Color.red.opacity(0.14), in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("Delete"))
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .fixedSize()
-            .accessibilityLabel(L("Export"))
         }.padding(.vertical, 5)
     }
     @ViewBuilder private func preview(_ pack: WallpaperPack) -> some View {
