@@ -131,16 +131,8 @@ Discard staged plist changes	放弃暂存的 plist 更改	捨棄暫存的 plist 
 Save a backup before writing	写入前保存一份备份	寫入前儲存一份備份	lab-ui
 Export this MobileGestalt plist	导出当前 MobileGestalt plist	匯出目前的 MobileGestalt plist	lab-ui
 View this session's log	查看本次会话日志	檢視本次工作階段日誌	lab-ui
-Imported in Wallive	Wallive 中已导入的壁纸	Wallive 中已匯入的壁紙	wallive-scan
-Scanning imported wallpapers…	正在扫描已导入的壁纸…	正在掃描已匯入的壁紙…	wallive-scan
-Reading packages already imported into Wallive. Nothing is changed.	读取 Wallive 中已导入的壁纸包，不会改动任何数据。	讀取 Wallive 中已匯入的壁紙套件，不會變更任何資料。	wallive-scan
-Automatically scans wallpaper packages already imported into Wallive on this device. Packages are read-only; exporting does not change Wallive.	打开本页时自动扫描本机 Wallive 中已导入的壁纸包；只读取，导出不会改动 Wallive。	開啟本頁時自動掃描本機 Wallive 中已匯入的壁紙套件；僅讀取，匯出不會變更 Wallive。	wallive-scan
 Scan Again	重新扫描	重新掃描	wallive-scan
-No imported wallpaper packages were found in Wallive on this device.	本机 Wallive 中未发现已导入的壁纸包。	本機 Wallive 中未發現已匯入的壁紙套件。	wallive-scan
-Found %d imported wallpaper packages on this device.	在本机发现 %d 个已导入的壁纸包。	在本機發現 %d 個已匯入的壁紙套件。	wallive-scan
 Imported in the Lab	实验室中已导入的壁纸	實驗室中已匯入的壁紙	wallive-scan
-This package is no longer available.	该壁纸包已不存在或无法读取。	該壁紙套件已不存在或無法讀取。	wallive-scan
-The wallpaper package could not be read.	无法读取该壁纸包。	無法讀取該壁紙套件。	wallive-scan
 Wallive Wallpaper %@	Wallive 壁纸 %@	Wallive 壁紙 %@	installed-wallpaper
 No installed Wallive wallpapers were found. Apply one in Wallive first, then scan again.	未发现安装到系统的 Wallive 壁纸。请先在 Wallive 中应用一张，再重新扫描。	未發現安裝到系統的 Wallive 壁紙。請先在 Wallive 中套用一張，再重新掃描。	installed-wallpaper
 Found %d installed Wallive wallpapers.	发现 %d 张已安装的 Wallive 壁纸。	發現 %d 張已安裝的 Wallive 壁紙。	installed-wallpaper
@@ -150,6 +142,5 @@ Reading decrypted PosterBoard descriptors installed by Wallive. Nothing is chang
 Installed Wallive Wallpapers	系统已安装的 Wallive 壁纸	系統已安裝的 Wallive 壁紙	installed-wallpaper
 Exporting repackages the installed PosterBoard descriptors as a new .tendies archive. It does not decrypt Wallive's encrypted packages.	导出会把 PosterBoard 的已安装描述文件重新打包成新的 .tendies 归档；不会解密 Wallive 的加密包。	匯出會把 PosterBoard 的已安裝描述檔重新打包成新的 .tendies 封存；不會解密 Wallive 的加密套件。	installed-wallpaper
 Installed in the system	系统已安装	系統已安裝	installed-wallpaper
-Export .tendies	导出 .tendies	匯出 .tendies	installed-wallpaper
 This installed wallpaper is no longer available. Apply it in Wallive again and rescan.	这张已安装壁纸已不可用，请在 Wallive 中重新应用后再扫描。	這張已安裝壁紙已不可用，請在 Wallive 中重新套用後再掃描。	installed-wallpaper
 This installed wallpaper could not be read.	无法读取这张已安装壁纸。	無法讀取這張已安裝壁紙。	installed-wallpaper
