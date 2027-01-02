@@ -70,7 +70,7 @@ extension ExtraAppsStore {
         if let dict = root[key] as? NSMutableDictionary { return dict }
         if let existing = root[key] {
             guard existing is NSDictionary else {
-                throw ExtraAppError.failed(L("微博 AB 字典损坏：%@", key))
+                throw ExtraAppError.failed(LGH("微博 AB 字典损坏：%@", key))
             }
             let mutable = NSMutableDictionary(dictionary: existing as! NSDictionary)
             root[key] = mutable
@@ -161,14 +161,14 @@ extension ExtraAppsStore {
 
     static func weiboProbe() -> ProbeResult {
         guard let container = weiboContext() else {
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"))
         }
         let prefsDir = container + "/Library/Preferences"
         let abFiles = weiboABFiles(prefsDir)
         let main = readPlist(prefsDir + "/" + weiboMainFile)?.0
         let hasAlchemy = main.map { weiboHasAlchemyEntry($0) } ?? false
         guard !abFiles.isEmpty || hasAlchemy else {
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"))
         }
 
         var enabled = false
@@ -184,20 +184,20 @@ extension ExtraAppsStore {
         let locked = weiboLocked(prefsDir)
         let detail: String
         if abFiles.isEmpty {
-            detail = L("Alchemy 会话")
+            detail = LGH("Alchemy 会话")
         } else {
-            detail = L("%@ 份 AB 配置", "\(abFiles.count)") + " · " + (locked ? L("已锁定") : L("未锁定"))
+            detail = LGH("%@ 份 AB 配置", "\(abFiles.count)") + " · " + (locked ? LGH("已锁定") : LGH("未锁定"))
         }
         return ProbeResult(available: true, enabled: enabled,
-                           status: enabled ? L("已开启") : L("未开启"), detail: detail)
+                           status: enabled ? LGH("已开启") : LGH("未开启"), detail: detail)
     }
 
     static func weiboApply(_ enabled: Bool) throws {
         guard let container = weiboContext() else {
-            throw ExtraAppError.failed(L("未找到微博数据容器"))
+            throw ExtraAppError.failed(LGH("未找到微博数据容器"))
         }
         if extraProcessRunning("Weibo") {
-            throw ExtraAppError.failed(L("微博正在运行，请先彻底退出微博后再操作"))
+            throw ExtraAppError.failed(LGH("微博正在运行，请先彻底退出微博后再操作"))
         }
         let prefsDir = container + "/Library/Preferences"
         let mainPath = prefsDir + "/" + weiboMainFile
@@ -206,7 +206,7 @@ extension ExtraAppsStore {
         let mainRootOriginal = readPlist(mainPath)?.0
         let hadAlchemy = mainRootOriginal.map { weiboHasAlchemyEntry($0) } ?? false
         guard !existingAB.isEmpty || hadAlchemy else {
-            throw ExtraAppError.failed(L("未发现微博 AB 或已有 Alchemy 实验配置"))
+            throw ExtraAppError.failed(LGH("未发现微博 AB 或已有 Alchemy 实验配置"))
         }
 
         let activeName = weiboActiveConfigName(prefsDir)
@@ -221,7 +221,7 @@ extension ExtraAppsStore {
             let path = prefsDir + "/" + name
             if let data = readData(path) {
                 guard let (root, _) = readPlist(path) else {
-                    throw ExtraAppError.failed(L("微博配置读取失败：%@", name))
+                    throw ExtraAppError.failed(LGH("微博配置读取失败：%@", name))
                 }
                 roots[name] = root
                 originals[name] = data
@@ -287,11 +287,11 @@ extension ExtraAppsStore {
                 guard let data = try? PropertyListSerialization.data(
                     fromPropertyList: root, format: .binary, options: 0
                 ) else {
-                    throw ExtraAppError.failed(L("写入微博 AB 配置失败：%@", name))
+                    throw ExtraAppError.failed(LGH("写入微博 AB 配置失败：%@", name))
                 }
                 let path = prefsDir + "/" + name
                 guard extraWritePreservingMode(data, path) else {
-                    throw ExtraAppError.failed(L("写入微博 AB 配置失败：%@", name))
+                    throw ExtraAppError.failed(LGH("写入微博 AB 配置失败：%@", name))
                 }
                 if existedBefore {
                     backups.append((path, originals[name]!))
@@ -326,22 +326,22 @@ extension ExtraAppsStore {
                     guard let data = try? PropertyListSerialization.data(
                         fromPropertyList: main, format: .binary, options: 0
                     ), extraWritePreservingMode(data, mainPath) else {
-                        throw ExtraAppError.failed(L("写入微博 Alchemy 配置失败"))
+                        throw ExtraAppError.failed(LGH("写入微博 Alchemy 配置失败"))
                     }
                     if let mainOriginalData { backups.append((mainPath, mainOriginalData)) }
                 }
             }
             guard !backups.isEmpty || !createdPaths.isEmpty else {
-                throw ExtraAppError.failed(L("未发现微博 AB 或已有 Alchemy 实验配置"))
+                throw ExtraAppError.failed(LGH("未发现微博 AB 或已有 Alchemy 实验配置"))
             }
 
             // 写入后按生效配置校验实际结果。
             guard let activeRoot = readPlist(prefsDir + "/" + activeName)?.0 else {
-                throw ExtraAppError.failed(L("微博配置回读校验失败，已恢复原配置"))
+                throw ExtraAppError.failed(LGH("微博配置回读校验失败，已恢复原配置"))
             }
             let nowOn = weiboEffectiveOn(activeRoot)
             guard nowOn == enabled else {
-                throw ExtraAppError.failed(L("微博配置回读校验失败，已恢复原配置"))
+                throw ExtraAppError.failed(LGH("微博配置回读校验失败，已恢复原配置"))
             }
         } catch {
             rollback()
@@ -356,7 +356,7 @@ extension ExtraAppsStore {
             if fileExists(mainPath), !extraSetFrozen(mainPath, true) { ok = false }
             if !ok {
                 rollback()
-                throw ExtraAppError.failed(L("锁定微博实验配置失败"))
+                throw ExtraAppError.failed(LGH("锁定微博实验配置失败"))
             }
         } else {
             let afterAB = weiboABFiles(prefsDir)

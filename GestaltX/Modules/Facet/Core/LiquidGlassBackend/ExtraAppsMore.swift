@@ -171,50 +171,50 @@ extension ExtraAppsStore {
 
     static func biliProbe() -> ProbeResult {
         guard let container = biliLocate()?.container else {
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"))
         }
         guard let model = extraMachineModel() else {
-            return ProbeResult(available: false, enabled: false, status: L("无法读取机型"))
+            return ProbeResult(available: false, enabled: false, status: LGH("无法读取机型"))
         }
         guard let data = readData(biliPlistPath(container)) else {
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"),
-                               detail: L("未找到 dd_core_data.plist，请先打开哔哩哔哩一次并完全退出"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"),
+                               detail: LGH("未找到 dd_core_data.plist，请先打开哔哩哔哩一次并完全退出"))
         }
         let state = biliState(data, model: model)
         guard state.parsed else {
-            return ProbeResult(available: false, enabled: false, status: L("配置格式不兼容"),
-                               detail: L("dd_core_data.plist 缺少 prod_data"))
+            return ProbeResult(available: false, enabled: false, status: LGH("配置格式不兼容"),
+                               detail: LGH("dd_core_data.plist 缺少 prod_data"))
         }
         let on = state.enabled && state.modelOk
-        return ProbeResult(available: true, enabled: on, status: on ? L("已开启") : L("未开启"),
-                           detail: L("prod_data %@，机型 %@", state.enabled ? L("已开") : L("未开"), state.modelOk ? L("已加入") : L("未加入")))
+        return ProbeResult(available: true, enabled: on, status: on ? LGH("已开启") : LGH("未开启"),
+                           detail: LGH("prod_data %@，机型 %@", state.enabled ? LGH("已开") : LGH("未开"), state.modelOk ? LGH("已加入") : LGH("未加入")))
     }
 
     static func biliApply(_ enabled: Bool) throws {
         guard let container = biliLocate()?.container else {
-            throw ExtraAppError.failed(L("未找到哔哩哔哩数据容器"))
+            throw ExtraAppError.failed(LGH("未找到哔哩哔哩数据容器"))
         }
         guard let model = extraMachineModel() else {
-            throw ExtraAppError.failed(L("无法读取设备机型"))
+            throw ExtraAppError.failed(LGH("无法读取设备机型"))
         }
         let plistPath = biliPlistPath(container)
         let backupPath = biliBackupPath(container)
         guard let original = readData(plistPath) else {
-            throw ExtraAppError.failed(L("未找到 dd_core_data.plist，请先打开哔哩哔哩一次并完全退出"))
+            throw ExtraAppError.failed(LGH("未找到 dd_core_data.plist，请先打开哔哩哔哩一次并完全退出"))
         }
         if !enabled {
             if extraIsFrozen(plistPath) { _ = extraSetFrozen(plistPath, false) }
             if let backup = readData(backupPath), backup.count > 0 {
                 guard extraWritePreservingMode(backup, plistPath) else {
-                    throw ExtraAppError.failed(L("还原哔哩哔哩原始配置失败"))
+                    throw ExtraAppError.failed(LGH("还原哔哩哔哩原始配置失败"))
                 }
                 guard readData(plistPath) == backup else {
-                    throw ExtraAppError.failed(L("还原后回读不一致"))
+                    throw ExtraAppError.failed(LGH("还原后回读不一致"))
                 }
                 return
             }
             guard let prod = biliReadProd(original) else {
-                throw ExtraAppError.failed(L("dd_core_data.plist 结构不兼容"))
+                throw ExtraAppError.failed(LGH("dd_core_data.plist 结构不兼容"))
             }
             var found = false
             for (idx, item) in prod.list.enumerated() {
@@ -229,19 +229,19 @@ extension ExtraAppsStore {
             }
             guard let outJSON = try? JSONSerialization.data(withJSONObject: prod.json, options: [.sortedKeys]),
                   let outStr = String(data: outJSON, encoding: .utf8) else {
-                throw ExtraAppError.failed(L("序列化关闭配置失败"))
+                throw ExtraAppError.failed(LGH("序列化关闭配置失败"))
             }
             prod.plist["prod_data"] = outStr
             guard let out = try? PropertyListSerialization.data(fromPropertyList: prod.plist, format: .binary, options: 0) else {
-                throw ExtraAppError.failed(L("生成关闭配置失败"))
+                throw ExtraAppError.failed(LGH("生成关闭配置失败"))
             }
             guard extraWritePreservingMode(out, plistPath) else {
-                throw ExtraAppError.failed(L("写入关闭配置失败"))
+                throw ExtraAppError.failed(LGH("写入关闭配置失败"))
             }
             let chk = biliState(out, model: model)
             guard chk.parsed, !chk.enabled else {
                 _ = extraWritePreservingMode(original, plistPath)
-                throw ExtraAppError.failed(L("关闭后回读校验失败，已恢复原配置"))
+                throw ExtraAppError.failed(LGH("关闭后回读校验失败，已恢复原配置"))
             }
             return
         }
@@ -249,11 +249,11 @@ extension ExtraAppsStore {
         // 开启：首次备份原配置
         if !fileExists(backupPath) {
             guard writeDataAtomic(original, backupPath) else {
-                throw ExtraAppError.failed(L("备份哔哩哔哩原始配置失败，未修改"))
+                throw ExtraAppError.failed(LGH("备份哔哩哔哩原始配置失败，未修改"))
             }
         }
         guard let prod = biliReadProd(original) else {
-            throw ExtraAppError.failed(L("dd_core_data.plist 结构不兼容"))
+            throw ExtraAppError.failed(LGH("dd_core_data.plist 结构不兼容"))
         }
         var hitIndex = -1
         var modelsIndex = -1
@@ -278,13 +278,13 @@ extension ExtraAppsStore {
                let arr = try? JSONSerialization.jsonObject(with: d) as? [String] {
                 models = arr
             } else {
-                throw ExtraAppError.failed(L("adaptive_layout.ios_models 解析失败"))
+                throw ExtraAppError.failed(LGH("adaptive_layout.ios_models 解析失败"))
             }
             if !models.contains(model) {
                 models.append(model)
                 guard let md = try? JSONSerialization.data(withJSONObject: models, options: []),
                       let mstr = String(data: md, encoding: .utf8) else {
-                    throw ExtraAppError.failed(L("序列化机型白名单失败"))
+                    throw ExtraAppError.failed(LGH("序列化机型白名单失败"))
                 }
                 e["v"] = mstr
                 prod.list[modelsIndex] = e
@@ -294,19 +294,19 @@ extension ExtraAppsStore {
         prod.json["list"] = prod.list
         guard let outJSON = try? JSONSerialization.data(withJSONObject: prod.json, options: []),
               let outStr = String(data: outJSON, encoding: .utf8) else {
-            throw ExtraAppError.failed(L("序列化 prod_data 失败"))
+            throw ExtraAppError.failed(LGH("序列化 prod_data 失败"))
         }
         prod.plist["prod_data"] = outStr
         prod.plist["prod_version"] = "\(biliPinVersion)"
         guard let out = try? PropertyListSerialization.data(fromPropertyList: prod.plist, format: .binary, options: 0) else {
-            throw ExtraAppError.failed(L("生成新配置失败"))
+            throw ExtraAppError.failed(LGH("生成新配置失败"))
         }
         guard extraWritePreservingMode(out, plistPath) else {
-            throw ExtraAppError.failed(L("写入配置失败"))
+            throw ExtraAppError.failed(LGH("写入配置失败"))
         }
         guard let readback = readData(plistPath) else {
             _ = extraWritePreservingMode(original, plistPath)
-            throw ExtraAppError.failed(L("回读配置失败，已恢复原配置"))
+            throw ExtraAppError.failed(LGH("回读配置失败，已恢复原配置"))
         }
         let chk = biliState(readback, model: model)
         let versionOk = (try? biliReadProd(readback)).flatMap { prod in
@@ -315,7 +315,7 @@ extension ExtraAppsStore {
         } ?? false
         guard chk.parsed, chk.enabled, chk.modelOk, versionOk else {
             _ = extraWritePreservingMode(original, plistPath)
-            throw ExtraAppError.failed(L("回读校验失败，已恢复原配置"))
+            throw ExtraAppError.failed(LGH("回读校验失败，已恢复原配置"))
         }
     }
 }
@@ -454,40 +454,40 @@ extension ExtraAppsStore {
 
     static func dpProbe() -> ProbeResult {
         guard let container = WCAppContainerFind(dpCacheKey, [["Library/Preferences/com.dianping.dpscope.plist", dpHaloRel]], nil) else {
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"))
         }
         guard let path = dpFindHalo(container), let data = readData(path) else {
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"),
-                               detail: L("未找到 Halo 配置文件，请先打开大众点评一次并完全退出"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"),
+                               detail: LGH("未找到 Halo 配置文件，请先打开大众点评一次并完全退出"))
         }
         guard let val = dpHaloEnabled(data) else {
-            return ProbeResult(available: false, enabled: false, status: L("配置格式不兼容"),
-                               detail: L("未能识别 Halo 配置项"))
+            return ProbeResult(available: false, enabled: false, status: LGH("配置格式不兼容"),
+                               detail: LGH("未能识别 Halo 配置项"))
         }
         let frozen = extraIsFrozen(path)
-        return ProbeResult(available: true, enabled: val, status: val ? L("已开启") : L("未开启"),
-                           detail: val ? (frozen ? L("已写入并冻结") : L("已写入")) : L("Halo 首页底栏"))
+        return ProbeResult(available: true, enabled: val, status: val ? LGH("已开启") : LGH("未开启"),
+                           detail: val ? (frozen ? LGH("已写入并冻结") : LGH("已写入")) : LGH("Halo 首页底栏"))
     }
 
     static func dpApply(_ enabled: Bool) throws {
         guard let container = WCAppContainerFind(dpCacheKey, [["Library/Preferences/com.dianping.dpscope.plist", dpHaloRel]], nil) else {
-            throw ExtraAppError.failed(L("未找到大众点评数据容器"))
+            throw ExtraAppError.failed(LGH("未找到大众点评数据容器"))
         }
         guard let target = dpFindHalo(container) else {
-            throw ExtraAppError.failed(L("未找到 Halo 配置文件，请先打开大众点评一次并完全退出"))
+            throw ExtraAppError.failed(LGH("未找到 Halo 配置文件，请先打开大众点评一次并完全退出"))
         }
         let backupDir = extraBackupDir("DP")
         let backupPath = backupDir + "/" + dpBackupName
         let metaPath = backupDir + "/" + dpBackupMeta
         if extraIsFrozen(target) { _ = extraSetFrozen(target, false) }
         guard let original = readData(target) else {
-            throw ExtraAppError.failed(L("读取 Halo 配置文件失败"))
+            throw ExtraAppError.failed(LGH("读取 Halo 配置文件失败"))
         }
 
         if enabled {
             if !fileExists(backupPath) {
                 guard writeDataAtomic(original, backupPath) else {
-                    throw ExtraAppError.failed(L("备份 Halo 原始配置失败"))
+                    throw ExtraAppError.failed(LGH("备份 Halo 原始配置失败"))
                 }
                 let meta: [String: Any] = ["target": target, "backupDate": Date()]
                 if let md = try? PropertyListSerialization.data(fromPropertyList: meta, format: .binary, options: 0) {
@@ -495,17 +495,17 @@ extension ExtraAppsStore {
                 }
             }
             guard let patched = dpPatchHalo(original, want: true) else {
-                throw ExtraAppError.failed(L("Halo 配置结构不匹配，未修改"))
+                throw ExtraAppError.failed(LGH("Halo 配置结构不匹配，未修改"))
             }
             guard extraWritePreservingMode(patched, target) else {
-                throw ExtraAppError.failed(L("写入 Halo 配置失败"))
+                throw ExtraAppError.failed(LGH("写入 Halo 配置失败"))
             }
             guard let after = readData(target), after == patched else {
                 _ = extraWritePreservingMode(original, target)
-                throw ExtraAppError.failed(L("回读校验失败，已恢复原文件"))
+                throw ExtraAppError.failed(LGH("回读校验失败，已恢复原文件"))
             }
             guard extraSetFrozen(target, true) else {
-                throw ExtraAppError.failed(L("写入成功但冻结失败"))
+                throw ExtraAppError.failed(LGH("写入成功但冻结失败"))
             }
             return
         }
@@ -513,22 +513,22 @@ extension ExtraAppsStore {
         // 关闭
         if let backup = readData(backupPath), backup.count > 0 {
             guard extraWritePreservingMode(backup, target) else {
-                throw ExtraAppError.failed(L("还原 Halo 配置失败"))
+                throw ExtraAppError.failed(LGH("还原 Halo 配置失败"))
             }
             guard readData(target) == backup else {
-                throw ExtraAppError.failed(L("还原后回读不一致"))
+                throw ExtraAppError.failed(LGH("还原后回读不一致"))
             }
             return
         }
         guard let off = dpPatchHalo(original, want: false) else {
-            throw ExtraAppError.failed(L("Halo 配置结构不匹配，未能关闭"))
+            throw ExtraAppError.failed(LGH("Halo 配置结构不匹配，未能关闭"))
         }
         guard extraWritePreservingMode(off, target) else {
-            throw ExtraAppError.failed(L("写入关闭配置失败"))
+            throw ExtraAppError.failed(LGH("写入关闭配置失败"))
         }
         guard let after = readData(target), dpHaloEnabled(after) == false else {
             _ = extraWritePreservingMode(original, target)
-            throw ExtraAppError.failed(L("关闭后回读校验失败"))
+            throw ExtraAppError.failed(LGH("关闭后回读校验失败"))
         }
     }
 }
@@ -752,30 +752,30 @@ extension ExtraAppsStore {
 
     static func tiktokProbe() -> ProbeResult {
         guard let container = tiktokLocate() else {
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"),
-                               detail: L("如已安装 TikTok，请先打开一次并完全退出，再点「重新检测」"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"),
+                               detail: LGH("如已安装 TikTok，请先打开一次并完全退出，再点「重新检测」"))
         }
         guard let db = tiktokOpenDB(tiktokDBPath(container), readOnly: true) else {
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"),
-                               detail: L("未找到 TikTok 设置数据库，请先打开 TikTok 一次并完全退出"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"),
+                               detail: LGH("未找到 TikTok 设置数据库，请先打开 TikTok 一次并完全退出"))
         }
         defer { sqlite3_close(db) }
         guard let data = tiktokReadRow(db, "com.aweme.abtestManager.persistDataKey"),
               let enabled = tiktokEnabled(data) else {
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"),
-                               detail: L("未找到 TikTok 实验配置，请先打开 TikTok 并登录一次后完全退出重试"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"),
+                               detail: LGH("未找到 TikTok 实验配置，请先打开 TikTok 并登录一次后完全退出重试"))
         }
-        return ProbeResult(available: true, enabled: enabled, status: enabled ? L("已开启") : L("未开启"),
-                           detail: enabled ? L("底栏玻璃实验已写入并锁定") : L("TikTok AB 实验"))
+        return ProbeResult(available: true, enabled: enabled, status: enabled ? LGH("已开启") : LGH("未开启"),
+                           detail: enabled ? LGH("底栏玻璃实验已写入并锁定") : LGH("TikTok AB 实验"))
     }
 
     static func tiktokApply(_ enabled: Bool) throws {
         guard let container = tiktokLocate() else {
-            throw ExtraAppError.failed(L("未找到 TikTok 数据容器"))
+            throw ExtraAppError.failed(LGH("未找到 TikTok 数据容器"))
         }
         let dbPath = tiktokDBPath(container)
         guard fileExists(dbPath), let db = tiktokOpenDB(dbPath, readOnly: false) else {
-            throw ExtraAppError.failed(L("未找到 TikTok 设置数据库，请先打开 TikTok 一次并完全退出"))
+            throw ExtraAppError.failed(LGH("未找到 TikTok 设置数据库，请先打开 TikTok 一次并完全退出"))
         }
         defer { sqlite3_close(db) }
 
@@ -801,7 +801,7 @@ extension ExtraAppsStore {
             let backupPath = tiktokBackupPath(key)
             if !fileExists(backupPath) {
                 guard writeDataAtomic(current, backupPath) else {
-                    throw ExtraAppError.failed(L("备份 TikTok 实验配置失败"))
+                    throw ExtraAppError.failed(LGH("备份 TikTok 实验配置失败"))
                 }
             }
             guard let target = tiktokPatchBlock(current, enabled: true) else {
@@ -810,21 +810,21 @@ extension ExtraAppsStore {
             patched.append((key, current, target))
         }
         guard !patched.isEmpty else {
-            throw ExtraAppError.failed(L("未找到可写入的 TikTok 实验配置"))
+            throw ExtraAppError.failed(LGH("未找到可写入的 TikTok 实验配置"))
         }
         var written: [(String, Data)] = []
         do {
             for (key, original, target) in patched {
                 guard tiktokWriteRow(db, key, target) else {
-                    throw ExtraAppError.failed(L("写入 TikTok 实验配置失败：%@", key))
+                    throw ExtraAppError.failed(LGH("写入 TikTok 实验配置失败：%@", key))
                 }
                 written.append((key, original))
                 guard let back = tiktokReadRow(db, key), tiktokEnabled(back) == true else {
-                    throw ExtraAppError.failed(L("TikTok 实验配置回读校验失败：%@", key))
+                    throw ExtraAppError.failed(LGH("TikTok 实验配置回读校验失败：%@", key))
                 }
             }
             guard tiktokTriggers(db, create: true) else {
-                throw ExtraAppError.failed(L("锁定 TikTok 实验配置失败"))
+                throw ExtraAppError.failed(LGH("锁定 TikTok 实验配置失败"))
             }
             sqlite3_wal_checkpoint_v2(db, nil, SQLITE_CHECKPOINT_TRUNCATE, nil, nil)
         } catch {

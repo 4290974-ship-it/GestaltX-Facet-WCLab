@@ -238,7 +238,7 @@ extension ExtraAppsStore {
         if !missing.isEmpty {
             let brace = (result as String as NSString).range(of: "}", options: .backwards)
             guard brace.location != NSNotFound else {
-                throw XHSError.failed(L("小红书配置 JSON 结构异常"))
+                throw XHSError.failed(LGH("小红书配置 JSON 结构异常"))
             }
             let addition = missing.map { ",\"\($0)\":\(booleans[$0] == true ? "true" : "false")" }.joined()
             result.insert(addition, at: brace.location)
@@ -247,7 +247,7 @@ extension ExtraAppsStore {
         guard let data = output.data(using: .utf8),
               let check = try? JSONSerialization.jsonObject(with: data),
               check is NSDictionary else {
-            throw XHSError.failed(L("小红书配置改写后不是合法 JSON"))
+            throw XHSError.failed(LGH("小红书配置改写后不是合法 JSON"))
         }
         return output
     }
@@ -283,10 +283,10 @@ extension ExtraAppsStore {
         guard let (prefs, _) = readPlist(prefsPath) else { return }
         guard let launched = xhsValidVersion(prefs["NowVersionHasLaunchedOnce"]),
               let lastLaunch = xhsValidVersion(prefs["com.xycanvas.lastAppLaunchVersion"]) else {
-            throw XHSError.failed(L("小红书最近运行版本记录无效，请先打开当前版本的小红书并完全退出后重试"))
+            throw XHSError.failed(LGH("小红书最近运行版本记录无效，请先打开当前版本的小红书并完全退出后重试"))
         }
         guard launched == lastLaunch else {
-            throw XHSError.failed(L("小红书最近运行版本记录不一致，请先打开当前版本的小红书并完全退出后重试"))
+            throw XHSError.failed(LGH("小红书最近运行版本记录不一致，请先打开当前版本的小红书并完全退出后重试"))
         }
     }
 
@@ -376,64 +376,64 @@ extension ExtraAppsStore {
     static func xhsProbe() -> ProbeResult {
         guard let paths = xhsPaths() else {
             if !xhsSystemSupported() {
-                return ProbeResult(available: false, enabled: false, status: L("需 iOS 27.1+"),
-                                   detail: L("官方小红书 9.58+ 首页/底栏液态玻璃要求 iOS 27.1 及以上。"))
+                return ProbeResult(available: false, enabled: false, status: LGH("需 iOS 27.1+"),
+                                   detail: LGH("官方小红书 9.58+ 首页/底栏液态玻璃要求 iOS 27.1 及以上。"))
             }
-            return ProbeResult(available: false, enabled: false, status: L("未检测到应用"))
+            return ProbeResult(available: false, enabled: false, status: LGH("未检测到应用"))
         }
         if !paths.patched && !xhsSystemSupported() {
             xhsTeardownUnsupportedConfig()
             if paths.pluginMarkerPresent {
-                return ProbeResult(available: false, enabled: false, status: L("插件未适配"),
-                                   detail: L("检测到小红书绕过插件，但特征码仅命中 %@；请更新插件特征码。", "\(paths.pluginPatchedCount)/\(paths.pluginExpectedCount)"))
+                return ProbeResult(available: false, enabled: false, status: LGH("插件未适配"),
+                                   detail: LGH("检测到小红书绕过插件，但特征码仅命中 %@；请更新插件特征码。", "\(paths.pluginPatchedCount)/\(paths.pluginExpectedCount)"))
             }
-            return ProbeResult(available: false, enabled: false, status: L("需 iOS 27.1+"),
-                               detail: L("官方小红书 9.58+ 首页/底栏液态玻璃要求 iOS 27.1 及以上；注入小红书绕过插件后可在本系统开启。"))
+            return ProbeResult(available: false, enabled: false, status: LGH("需 iOS 27.1+"),
+                               detail: LGH("官方小红书 9.58+ 首页/底栏液态玻璃要求 iOS 27.1 及以上；注入小红书绕过插件后可在本系统开启。"))
         }
         guard let jsonData = xhsReadFile(paths.json),
               let obj = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any] else {
-            return ProbeResult(available: false, enabled: false, status: L("配置格式不兼容"),
-                               detail: L("未找到小红书配置快照或 MMKV 文件"))
+            return ProbeResult(available: false, enabled: false, status: LGH("配置格式不兼容"),
+                               detail: LGH("未找到小红书配置快照或 MMKV 文件"))
         }
         guard let kvData = xhsReadFile(paths.mmkv),
               let crcData = xhsReadFile(paths.crc) else {
-            return ProbeResult(available: false, enabled: false, status: L("配置格式不兼容"),
-                               detail: L(" · 未找到 MMKV"))
+            return ProbeResult(available: false, enabled: false, status: LGH("配置格式不兼容"),
+                               detail: LGH(" · 未找到 MMKV"))
         }
         let map: [String: Data]
         do {
             map = try XHSConfigCodec.decodeMMKV(kvData, crc: crcData)
         } catch {
-            return ProbeResult(available: false, enabled: false, status: L("配置格式不兼容"),
-                               detail: L(" · MMKV 校验失败") + " · " + error.localizedDescription)
+            return ProbeResult(available: false, enabled: false, status: LGH("配置格式不兼容"),
+                               detail: LGH(" · MMKV 校验失败") + " · " + error.localizedDescription)
         }
         let machine = extraMachineModel() ?? ""
         let matchName = xhsDeviceNames[machine] ?? machine
         let state = xhsEvaluate(json: obj, map: map, matchName: matchName)
-        var detail = L("配置快照 %@ 项", "\(obj.count)")
-        detail += L(" · MMKV %@ 项 · 机型 %@ 项", "\(map.count)", "\(state.jsonModels.count)")
+        var detail = LGH("配置快照 %@ 项", "\(obj.count)")
+        detail += LGH(" · MMKV %@ 项 · 机型 %@ 项", "\(map.count)", "\(state.jsonModels.count)")
         if paths.pluginPatched {
-            detail += L(" · 已识别绕过插件 %@", "\(paths.pluginPatchedCount)/\(paths.pluginExpectedCount)")
+            detail += LGH(" · 已识别绕过插件 %@", "\(paths.pluginPatchedCount)/\(paths.pluginExpectedCount)")
         }
         return ProbeResult(available: true, enabled: state.on,
-                           status: state.on ? L("已开启") : L("未开启"), detail: detail)
+                           status: state.on ? LGH("已开启") : LGH("未开启"), detail: detail)
     }
 
     static func xhsApply(_ enabled: Bool) throws {
         guard let paths = xhsPaths() else {
-            throw XHSError.failed(L("未找到小红书配置目录"))
+            throw XHSError.failed(LGH("未找到小红书配置目录"))
         }
         guard paths.patched || xhsSystemSupported() else {
-            throw XHSError.failed(L("官方小红书液态玻璃要求 iOS 27.1 及以上，当前系统无法生效。"))
+            throw XHSError.failed(LGH("官方小红书液态玻璃要求 iOS 27.1 及以上，当前系统无法生效。"))
         }
         try xhsVerifyRecentLaunchVersion(paths.container)
         guard let originalJSON = xhsReadFile(paths.json),
               let originalKV = xhsReadFile(paths.mmkv),
               let originalCRC = xhsReadFile(paths.crc) else {
-            throw XHSError.failed(L("未找到小红书配置快照或 MMKV 文件"))
+            throw XHSError.failed(LGH("未找到小红书配置快照或 MMKV 文件"))
         }
         guard let jsonObject = try JSONSerialization.jsonObject(with: originalJSON) as? [String: Any] else {
-            throw XHSError.failed(L("小红书配置 JSON 结构异常"))
+            throw XHSError.failed(LGH("小红书配置 JSON 结构异常"))
         }
         let decodedMap: [String: Data]
         do {
@@ -442,7 +442,7 @@ extension ExtraAppsStore {
             throw XHSError.failed(error.localizedDescription)
         }
         guard let machine = extraMachineModel() else {
-            throw XHSError.failed(L("无法读取本机硬件型号"))
+            throw XHSError.failed(LGH("无法读取本机硬件型号"))
         }
         let matchName = xhsDeviceNames[machine] ?? machine
         let familyPrefix = xhsFamilyPrefix(machine)
@@ -492,11 +492,11 @@ extension ExtraAppsStore {
         do {
             outputJSON = try JSONSerialization.data(withJSONObject: json, options: [.sortedKeys])
         } catch {
-            throw XHSError.failed(L("小红书配置编码失败：%@", error.localizedDescription))
+            throw XHSError.failed(LGH("小红书配置编码失败：%@", error.localizedDescription))
         }
         let encoded = try XHSConfigCodec.encodeMMKV(map, oldData: originalKV, oldCRC: originalCRC)
         guard encoded.count == 2 else {
-            throw XHSError.failed(L("MMKV 编码结果异常"))
+            throw XHSError.failed(LGH("MMKV 编码结果异常"))
         }
         let outputKV = encoded[0]
         let outputCRC = encoded[1]
@@ -506,7 +506,7 @@ extension ExtraAppsStore {
             _ = extraSetFrozen(path, false)
         }
         guard xhsConfigStillMatches(paths, json: originalJSON, mmkv: originalKV, crc: originalCRC) else {
-            throw XHSError.failed(L("小红书配置正在变化，请彻底退出小红书后重试"))
+            throw XHSError.failed(LGH("小红书配置正在变化，请彻底退出小红书后重试"))
         }
 
         func rollback() {
@@ -518,7 +518,7 @@ extension ExtraAppsStore {
               extraWritePreservingMode(outputKV, paths.mmkv),
               extraWritePreservingMode(outputCRC, paths.crc) else {
             rollback()
-            throw XHSError.failed(L("写入小红书配置失败（小红书可能正在运行或权限不足）"))
+            throw XHSError.failed(LGH("写入小红书配置失败（小红书可能正在运行或权限不足）"))
         }
 
         // 回读字节与语义校验：任何不一致都恢复写入前的三份文件。
@@ -529,7 +529,7 @@ extension ExtraAppsStore {
               let readObject = try? JSONSerialization.jsonObject(with: readJSON) as? [String: Any],
               let readMap = try? XHSConfigCodec.decodeMMKV(readKV, crc: readCRC) else {
             rollback()
-            throw XHSError.failed(L("小红书配置回读校验失败，已恢复写入前的配置"))
+            throw XHSError.failed(LGH("小红书配置回读校验失败，已恢复写入前的配置"))
         }
         let readState = xhsEvaluate(json: readObject, map: readMap, matchName: matchName)
         var semanticOK = readState.jsonModels == models && readState.mmkvModels == models
@@ -552,7 +552,7 @@ extension ExtraAppsStore {
         }
         guard semanticOK else {
             rollback()
-            throw XHSError.failed(L("小红书配置回读校验失败，已恢复写入前的配置"))
+            throw XHSError.failed(LGH("小红书配置回读校验失败，已恢复写入前的配置"))
         }
     }
 }
