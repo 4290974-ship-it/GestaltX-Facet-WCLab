@@ -1272,19 +1272,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请在“设置”中允许 GestaltX 添加照片，然后重试。"
+            "value": "请在“设置”中允许实验室添加照片，然后重试。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "請在「設定」中允許 GestaltX 加入照片後再試一次。"
+            "value": "請在「設定」中允許實驗室加入照片後再試一次。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "請在「設定」中允許 GestaltX 加入相片後再試一次。"
+            "value": "請在「設定」中允許實驗室加入相片後再試一次。"
           }
         },
         "vi": {
@@ -1832,19 +1832,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅还原由 GestaltX 修改的启动图。"
+            "value": "仅还原由实验室修改的启动图。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "僅還原由 GestaltX 修改的啟動畫面。"
+            "value": "僅還原由實驗室修改的啟動畫面。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "只還原由 GestaltX 修改的啟動畫面。"
+            "value": "只還原由實驗室修改的啟動畫面。"
           }
         },
         "vi": {
@@ -2462,19 +2462,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开 GestaltX 以确认导入壁纸包。"
+            "value": "打开实验室以确认导入壁纸包。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "打開 GestaltX 以確認輸入背景圖片套件。"
+            "value": "打開實驗室以確認輸入背景圖片套件。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "開啟 GestaltX 以確認匯入背景圖片套件。"
+            "value": "開啟實驗室以確認匯入背景圖片套件。"
           }
         },
         "vi": {
@@ -2672,19 +2672,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导入 .tendies 或 .zip 壁纸包，也可通过分享发送到 GestaltX。"
+            "value": "导入 .tendies 或 .zip 壁纸包，也可通过分享发送到实验室。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "輸入 .tendies 或 .zip 背景圖片套件，也可透過分享傳送至 GestaltX。"
+            "value": "輸入 .tendies 或 .zip 背景圖片套件，也可透過分享傳送至實驗室。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "匯入 .tendies 或 .zip 背景圖片套件，亦可透過分享傳送至 GestaltX。"
+            "value": "匯入 .tendies 或 .zip 背景圖片套件，亦可透過分享傳送至實驗室。"
           }
         },
         "vi": {
@@ -3938,13 +3938,13 @@
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "背景圖片已在 GestaltX 之外變更，因此未移除。"
+            "value": "背景圖片已在實驗室之外變更，因此未移除。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "背景圖片已在 GestaltX 之外變更，因此未移除。"
+            "value": "背景圖片已在實驗室之外變更，因此未移除。"
           }
         },
         "vi": {
@@ -4702,19 +4702,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "欢迎使用 GestaltX"
+            "value": "欢迎使用实验室"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "歡迎使用 GestaltX"
+            "value": "歡迎使用實驗室"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "歡迎使用 GestaltX"
+            "value": "歡迎使用實驗室"
           }
         },
         "vi": {
@@ -7852,19 +7852,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX"
+            "value": "实验室"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX"
+            "value": "實驗室"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX"
+            "value": "實驗室"
           }
         },
         "vi": {
@@ -14572,19 +14572,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅编辑 GestaltX 中打开的文件。请导出以保存副本，系统文件不会被修改。"
+            "value": "仅编辑实验室中打开的文件。请导出以保存副本，系统文件不会被修改。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "僅編輯 GestaltX 中開啟的檔案。請匯出以儲存副本，系統檔案不會被修改。"
+            "value": "僅編輯實驗室中開啟的檔案。請匯出以儲存副本，系統檔案不會被修改。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "僅編輯 GestaltX 中打開的文件。請導出以保存副本，系統文件不會被修改。"
+            "value": "僅編輯實驗室中打開的文件。請導出以保存副本，系統文件不會被修改。"
           }
         },
         "vi": {
@@ -21992,19 +21992,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "模拟器无法访问设备文件，你可以打开 plist 体验 GestaltX。"
+            "value": "模拟器无法访问设备文件，你可以打开 plist 体验实验室。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "模擬器無法訪問裝置檔案，你可以開啟 plist 體驗 GestaltX。"
+            "value": "模擬器無法訪問裝置檔案，你可以開啟 plist 體驗實驗室。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "模擬器無法訪問設備文件，你可以打開 plist 體驗 GestaltX。"
+            "value": "模擬器無法訪問設備文件，你可以打開 plist 體驗實驗室。"
           }
         },
         "vi": {
@@ -23602,19 +23602,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 是独立软件，与 Apple 及鸣谢项目没有隶属关系。"
+            "value": "实验室是独立软件，与 Apple 及鸣谢项目没有隶属关系。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 是獨立軟體，與 Apple 及鳴謝專案沒有隸屬關係。"
+            "value": "實驗室是獨立軟體，與 Apple 及鳴謝專案沒有隸屬關係。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 是獨立軟件，與 Apple 及鳴謝項目沒有隸屬關係。"
+            "value": "實驗室是獨立軟件，與 Apple 及鳴謝項目沒有隸屬關係。"
           }
         },
         "vi": {
@@ -25072,19 +25072,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请为 GestaltX 和分享扩展签入同一个 App Group 后重试。"
+            "value": "请为实验室和分享扩展签入同一个 App Group 后重试。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "請為 GestaltX 和分享延伸功能簽入相同的 App Group 後重試。"
+            "value": "請為實驗室和分享延伸功能簽入相同的 App Group 後重試。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "請為 GestaltX 和分享延伸功能簽入同一個 App Group 後重試。"
+            "value": "請為實驗室和分享延伸功能簽入同一個 App Group 後重試。"
           }
         },
         "vi": {
@@ -25422,19 +25422,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请打开 GestaltX 确认导入 plist。"
+            "value": "请打开实验室确认导入 plist。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "請開啟 GestaltX 確認匯入 plist。"
+            "value": "請開啟實驗室確認匯入 plist。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "請開啟 GestaltX 確認匯入 plist。"
+            "value": "請開啟實驗室確認匯入 plist。"
           }
         },
         "vi": {
@@ -26192,19 +26192,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在工具中读取 MobileGestalt，或将本机 plist 分享到 GestaltX。"
+            "value": "在工具中读取 MobileGestalt，或将本机 plist 分享到实验室。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "在工具中讀取 MobileGestalt，或將本機 plist 分享至 GestaltX。"
+            "value": "在工具中讀取 MobileGestalt，或將本機 plist 分享至實驗室。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "在工具中讀取 MobileGestalt，或將本機 plist 分享到 GestaltX。"
+            "value": "在工具中讀取 MobileGestalt，或將本機 plist 分享到實驗室。"
           }
         },
         "vi": {
@@ -26682,19 +26682,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "现在可将本机 plist 分享到 GestaltX，核验后导入、增删改键值并恢复。建议先从 GestaltX 导出一份带本机校验凭证的备份。"
+            "value": "现在可将本机 plist 分享到实验室，核验后导入、增删改键值并恢复。建议先从实验室导出一份带本机校验凭证的备份。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "現在可將本機 plist 分享至 GestaltX，核驗後匯入、新增、刪除或修改鍵值並回復。建議先從 GestaltX 匯出一份附有本機驗證憑證的備份。"
+            "value": "現在可將本機 plist 分享至實驗室，核驗後匯入、新增、刪除或修改鍵值並回復。建議先從實驗室匯出一份附有本機驗證憑證的備份。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "現在可將本機 plist 分享到 GestaltX，核驗後匯入、新增、刪除或修改鍵值並還原。建議先從 GestaltX 匯出一份附有本機驗證憑證的備份。"
+            "value": "現在可將本機 plist 分享到實驗室，核驗後匯入、新增、刪除或修改鍵值並還原。建議先從實驗室匯出一份附有本機驗證憑證的備份。"
           }
         },
         "vi": {
@@ -34872,19 +34872,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 配对"
+            "value": "实验室配对"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 配對"
+            "value": "實驗室配對"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 配對"
+            "value": "實驗室配對"
           }
         },
         "vi": {
@@ -34942,19 +34942,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 正在广播"
+            "value": "实验室正在广播"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 正在廣播"
+            "value": "實驗室正在廣播"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 正在廣播"
+            "value": "實驗室正在廣播"
           }
         },
         "vi": {
@@ -35222,19 +35222,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点按“与 GestaltX 配对”"
+            "value": "点按“与实验室配对”"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "點一下「與 GestaltX 配對」"
+            "value": "點一下「與實驗室配對」"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "點一下「與 GestaltX 配對」"
+            "value": "點一下「與實驗室配對」"
           }
         },
         "vi": {
@@ -35712,19 +35712,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS 没能启动后台配对任务。请保持 GestaltX 在前台，或稍后重试。"
+            "value": "iOS 没能启动后台配对任务。请保持实验室在前台，或稍后重试。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS 無法啟動背景配對任務。請讓 GestaltX 保持在前景，或稍後再試。"
+            "value": "iOS 無法啟動背景配對任務。請讓實驗室保持在前景，或稍後再試。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS 無法啟動背景配對任務。請讓 GestaltX 保持在前景，或稍後再試。"
+            "value": "iOS 無法啟動背景配對任務。請讓實驗室保持在前景，或稍後再試。"
           }
         },
         "vi": {
@@ -36132,19 +36132,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只从 GestaltX 删除导入包，已应用的壁纸会保留。"
+            "value": "只从实验室删除导入包，已应用的壁纸会保留。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "只從 GestaltX 刪除匯入套件，已套用的背景圖片會保留。"
+            "value": "只從實驗室刪除匯入套件，已套用的背景圖片會保留。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "只會從 GestaltX 刪除匯入套件，已套用的背景圖片會保留。"
+            "value": "只會從實驗室刪除匯入套件，已套用的背景圖片會保留。"
           }
         },
         "vi": {
@@ -36272,19 +36272,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "喜欢 GestaltX 吗？"
+            "value": "喜欢实验室吗？"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "喜歡 GestaltX 嗎？"
+            "value": "喜歡實驗室嗎？"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "喜歡 GestaltX 嗎？"
+            "value": "喜歡實驗室嗎？"
           }
         },
         "vi": {
@@ -37882,19 +37882,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "粘贴从 blobswap（hotd0g 助手）或其他构建复制的沙盒 Token，即可让 GestaltX 使用任意 Bundle ID 运行，无需匹配描述文件的精确 App ID。"
+            "value": "粘贴从 blobswap（hotd0g 助手）或其他构建复制的沙盒 Token，即可让实验室使用任意 Bundle ID 运行，无需匹配描述文件的精确 App ID。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "貼上從 blobswap（hotd0g 助手）或其他建置複製的沙盒 Token，即可讓 GestaltX 使用任意 Bundle ID 執行，無需符合描述檔的精確 App ID。"
+            "value": "貼上從 blobswap（hotd0g 助手）或其他建置複製的沙盒 Token，即可讓實驗室使用任意 Bundle ID 執行，無需符合描述檔的精確 App ID。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "貼上從 blobswap（hotd0g 助手）或其他建置複製的沙盒 Token，即可讓 GestaltX 使用任意 Bundle ID 執行，無需符合描述檔的精確 App ID。"
+            "value": "貼上從 blobswap（hotd0g 助手）或其他建置複製的沙盒 Token，即可讓實驗室使用任意 Bundle ID 執行，無需符合描述檔的精確 App ID。"
           }
         },
         "vi": {
@@ -38162,19 +38162,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "激活并复制由 splork 生成的沙盒扩展 Token。其他 Bundle ID（另一份 GestaltX 或其他 hotd0g 工具）可粘贴到这里，无需匹配描述文件的精确 App ID 即可运行。需要包含 com.apple.developer.siri entitlement 的签名描述文件。"
+            "value": "激活并复制由 splork 生成的沙盒扩展 Token。其他 Bundle ID（另一份实验室或其他 hotd0g 工具）可粘贴到这里，无需匹配描述文件的精确 App ID 即可运行。需要包含 com.apple.developer.siri entitlement 的签名描述文件。"
           }
         },
         "zh-Hant-TW": {
           "stringUnit": {
             "state": "translated",
-            "value": "啟用並複製由 splork 產生的沙盒擴充 Token。其他 Bundle ID（另一份 GestaltX 或其他 hotd0g 工具）可貼上到這裡，無需符合描述檔的精確 App ID 即可執行。需要包含 com.apple.developer.siri entitlement 的簽名描述檔。"
+            "value": "啟用並複製由 splork 產生的沙盒擴充 Token。其他 Bundle ID（另一份實驗室或其他 hotd0g 工具）可貼上到這裡，無需符合描述檔的精確 App ID 即可執行。需要包含 com.apple.developer.siri entitlement 的簽名描述檔。"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "啟用並複製由 splork 產生的沙盒擴充 Token。其他 Bundle ID（另一份 GestaltX 或其他 hotd0g 工具）可貼上到這裡，無需符合描述檔的精確 App ID 即可執行。需要包含 com.apple.developer.siri entitlement 的簽名描述檔。"
+            "value": "啟用並複製由 splork 產生的沙盒擴充 Token。其他 Bundle ID（另一份實驗室或其他 hotd0g 工具）可貼上到這裡，無需符合描述檔的精確 App ID 即可執行。需要包含 com.apple.developer.siri entitlement 的簽名描述檔。"
           }
         },
         "vi": {
@@ -41382,7 +41382,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "“清除壁纸合集”是 Pocket Poster 的“重置合集”（Reset Collections）功能：它会重新应用你当前的语言，让 PosterBoard 重建壁纸合集。如果“应用”因文件已存在而失败，或新壁纸没有显示，可以使用此功能。“还原原始文件”只会移除 GestaltX 添加的壁纸，并恢复第一份 PosterBoard 默认备份。"
+            "value": "“清除壁纸合集”是 Pocket Poster 的“重置合集”（Reset Collections）功能：它会重新应用你当前的语言，让 PosterBoard 重建壁纸合集。如果“应用”因文件已存在而失败，或新壁纸没有显示，可以使用此功能。“还原原始文件”只会移除实验室添加的壁纸，并恢复第一份 PosterBoard 默认备份。"
           }
         },
         "zh-Hant-TW": {
@@ -41522,7 +41522,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "GestaltX 会重新应用你当前的语言（%@），让 PosterBoard 刷新合集。现有壁纸会保留，屏幕可能会短暂刷新。"
+            "value": "实验室会重新应用你当前的语言（%@），让 PosterBoard 刷新合集。现有壁纸会保留，屏幕可能会短暂刷新。"
           }
         },
         "zh-Hant-TW": {
@@ -41592,7 +41592,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅还原 GestaltX 添加的壁纸描述文件，以及第一份 PosterBoard 默认备份。完成后请强制关闭 PosterBoard。"
+            "value": "仅还原实验室添加的壁纸描述文件，以及第一份 PosterBoard 默认备份。完成后请强制关闭 PosterBoard。"
           }
         },
         "zh-Hant-TW": {
@@ -42082,7 +42082,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导入在 Mac 上提取的经典 lockdown 配对记录（/var/db/lockdown/<UDID>.plist）。导入后，GestaltX 会通过映射的 IPv6 回环地址与本机 lockdownd 通信，无需 LocalDevVPN。移除后会恢复为 RemotePairing + VPN。"
+            "value": "导入在 Mac 上提取的经典 lockdown 配对记录（/var/db/lockdown/<UDID>.plist）。导入后，实验室会通过映射的 IPv6 回环地址与本机 lockdownd 通信，无需 LocalDevVPN。移除后会恢复为 RemotePairing + VPN。"
           }
         },
         "zh-Hant-TW": {
@@ -42222,7 +42222,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iOS 27.3 及更高版本上，为保护 LiveContainer 的证书与 App Group 数据，此操作已被阻止。请为 LiveContainer 额外签入一个未使用的 App Group，或单独安装 GestaltX。"
+            "value": "在 iOS 27.3 及更高版本上，为保护 LiveContainer 的证书与 App Group 数据，此操作已被阻止。请为 LiveContainer 额外签入一个未使用的 App Group，或单独安装实验室。"
           }
         },
         "zh-Hant-TW": {
@@ -46267,6 +46267,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clean Selected"
+          }
+        }
+      }
+    },
+    "Tap the share button on an imported pack to export it as a .tendies archive.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the share button on an imported pack to export it as a .tendies archive."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按壁纸包上的分享按钮，即可将其导出为 .tendies 归档。"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按壁紙包上的分享按鈕，即可將其匯出為 .tendies 封存。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點按壁紙包上的分享按鈕，即可將其匯出為 .tendies 封存。"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the share button on an imported pack to export it as a .tendies archive."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the share button on an imported pack to export it as a .tendies archive."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the share button on an imported pack to export it as a .tendies archive."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the share button on an imported pack to export it as a .tendies archive."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the share button on an imported pack to export it as a .tendies archive."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the share button on an imported pack to export it as a .tendies archive."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the share button on an imported pack to export it as a .tendies archive."
           }
         }
       }
@@ -139227,6 +139297,286 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bundle ID"
+          }
+        }
+      }
+    },
+    "File name contains liquid/glass": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name contains liquid/glass"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件名包含 liquid/glass"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔名包含 liquid/glass"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔名包含 liquid/glass"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name contains liquid/glass"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name contains liquid/glass"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name contains liquid/glass"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name contains liquid/glass"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name contains liquid/glass"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name contains liquid/glass"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name contains liquid/glass"
+          }
+        }
+      }
+    },
+    "Experiment config": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment config"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实验配置"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "實驗設定"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "實驗設定"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment config"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment config"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment config"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment config"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment config"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment config"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment config"
+          }
+        }
+      }
+    },
+    "Gray release": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray release"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灰度/下发"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灰度/下發"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灰度/下發"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray release"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray release"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray release"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray release"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray release"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray release"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray release"
+          }
+        }
+      }
+    },
+    "Twitter archive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter archive"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter 归档"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter 封存"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter 封存"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter archive"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter archive"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter archive"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter archive"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter archive"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter archive"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitter archive"
           }
         }
       }

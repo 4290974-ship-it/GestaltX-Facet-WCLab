@@ -442,7 +442,7 @@ struct ContentView: View {
             }
             Section { NavigationLink { SessionLogView() } label: { Label(L("Log"), systemImage: "text.alignleft") } }
         }
-        .navigationTitle("GestaltX")
+        .navigationTitle(L("GestaltX"))
         .toolbar { ToolbarItem(placement: .topBarTrailing) { if model.isBusy { ProgressView() } } }
     }
 }

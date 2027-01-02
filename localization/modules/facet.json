@@ -903,7 +903,11 @@
       "Xiaohongshu": "Xiaohongshu",
       "Bilibili": "Bilibili",
       "Dianping": "Dianping",
-      "Bundle ID": "Bundle ID"
+      "Bundle ID": "Bundle ID",
+      "File name contains liquid/glass": "File name contains liquid/glass",
+      "Experiment config": "Experiment config",
+      "Gray release": "Gray release",
+      "Twitter archive": "Twitter archive"
     },
     "zh-Hans": {
       "%d apps": "%d 个应用",
@@ -1807,7 +1811,11 @@
       "Xiaohongshu": "小红书",
       "Bilibili": "哔哩哔哩",
       "Dianping": "大众点评",
-      "Bundle ID": "Bundle 标识"
+      "Bundle ID": "Bundle 标识",
+      "File name contains liquid/glass": "文件名包含 liquid/glass",
+      "Experiment config": "实验配置",
+      "Gray release": "灰度/下发",
+      "Twitter archive": "Twitter 归档"
     },
     "zh-Hant": {
       "%d apps": "%d 個 App",
@@ -2711,7 +2719,11 @@
       "Xiaohongshu": "小紅書",
       "Bilibili": "嗶哩嗶哩",
       "Dianping": "大眾點評",
-      "Bundle ID": "Bundle 識別碼"
+      "Bundle ID": "Bundle 識別碼",
+      "File name contains liquid/glass": "檔名包含 liquid/glass",
+      "Experiment config": "實驗設定",
+      "Gray release": "灰度/下發",
+      "Twitter archive": "Twitter 封存"
     }
   }
 }

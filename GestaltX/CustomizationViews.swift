@@ -9,6 +9,7 @@ final class CustomizationModel: ObservableObject {
     @Published private(set) var previews: [UUID: Data] = [:]
     @Published private(set) var busy = false
     @Published private(set) var isPresenting = false
+    @Published var wallpaperExport: TemporaryExport?
     private var presentationOwners = Set<UUID>()
     func setPresenting(_ presenting: Bool, owner: UUID) {
         if presenting { presentationOwners.insert(owner) } else { presentationOwners.remove(owner) }
@@ -63,6 +64,12 @@ final class CustomizationModel: ObservableObject {
         } catch {
             message = error.localizedDescription + "\n\n" + L("If this keeps failing, tap Clear Collections and try again.")
         }
+    }
+    func exportWallpaper(_ pack: WallpaperPack) async {
+        guard !busy else { return }
+        busy = true; defer { busy = false }
+        do { wallpaperExport = try await store.exportWallpaper(pack.id) }
+        catch { message = String(format: L("Export failed: %@"), error.localizedDescription) }
     }
 
     // MARK: Clear Collections (Pocket Poster "Reset Collections")
@@ -251,7 +258,12 @@ struct WallpapersView: View {
         List {
             Section {
                 Button { showsImport = true } label: { Label(L("Import Wallpaper"), systemImage: "square.and.arrow.down") }
-            } footer: { Text(L("Import a .tendies or .zip wallpaper pack. You can also share it to GestaltX.")) }
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("Import a .tendies or .zip wallpaper pack. You can also share it to GestaltX."))
+                    Text(L("Tap the share button on an imported pack to export it as a .tendies archive."))
+                }
+            }
             Section {
                 NavigationLink { WallpaperVideosView(model: model) } label: {
                     LabeledContent {
@@ -273,6 +285,10 @@ struct WallpapersView: View {
                                 HStack {
                                     Button(L("Apply")) { pendingApply = pack }.disabled(pack.isApplied)
                                     Spacer()
+                                    Button { Task { await model.exportWallpaper(pack) } } label: {
+                                        Image(systemName: "square.and.arrow.up")
+                                    }
+                                    .accessibilityLabel(L("Export"))
                                     Button(role: .destructive) { pendingDelete = pack } label: { Image(systemName: "trash") }
                                         .accessibilityLabel(L("Delete"))
                                 }.buttonStyle(.borderless)
@@ -295,7 +311,7 @@ struct WallpapersView: View {
         .disabled(model.busy)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { if model.busy { ProgressView() } } }
         .task { await model.loadWallpapers() }
-        .onChange(of: showsImport || pendingApply != nil || pendingDelete != nil || pendingClear || pendingRestore || model.message != nil, initial: true) { _, presenting in
+        .onChange(of: showsImport || pendingApply != nil || pendingDelete != nil || pendingClear || pendingRestore || model.message != nil || model.wallpaperExport != nil, initial: true) { _, presenting in
             model.setPresenting(presenting, owner: presentationOwner)
         }
         .onDisappear { if !showsImport { model.setPresenting(false, owner: presentationOwner) } }
@@ -307,6 +323,12 @@ struct WallpapersView: View {
                 case .failure(let error): model.message = error.localizedDescription
                 }
             }.ignoresSafeArea()
+        }
+        .background {
+            Color.clear
+                .sheet(item: $model.wallpaperExport, onDismiss: { model.wallpaperExport = nil }) {
+                    ShareSheet(export: $0)
+                }
         }
         .alert(L("Apply these changes?"), isPresented: Binding(get: { pendingApply != nil }, set: { if !$0 { pendingApply = nil } })) {
             Button(L("Cancel"), role: .cancel) { pendingApply = nil }

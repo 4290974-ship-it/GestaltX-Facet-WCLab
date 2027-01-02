@@ -14,7 +14,7 @@ struct AboutView: View {
                 HStack(spacing: 12) {
                     BrandMark(size: 44)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("GestaltX").font(.headline)
+                        Text(L("GestaltX")).font(.headline)
                     }
                 }.padding(.vertical, 6)
                 Link(destination: GestaltBrand.projects) {
@@ -61,7 +61,7 @@ struct AboutView: View {
             } header: {
                 Text(verbatim: "hotd0g 本地载体")
             } footer: {
-                Text(verbatim: "只需设置一次。请在“文件”App 的“我的 iPhone”里选一个文件夹（建议先新建一个 GestaltX 文件夹）。选中的文件夹不会被读取，只保存它的 FileProvider 书签；之后即使重启手机或关闭 iCloud 云盘，GestaltX 也会优先使用这个书签。")
+                Text(verbatim: "只需设置一次。请在“文件”App 的“我的 iPhone”里选一个文件夹（建议先新建一个“实验室”文件夹）。选中的文件夹不会被读取，只保存它的 FileProvider 书签；之后即使重启手机或关闭 iCloud 云盘，实验室也会优先使用这个书签。")
             }
             Section(L("Special Thanks")) {
                 Link(destination: URL(string: "https://github.com/huami1314/splork")!) {
@@ -108,7 +108,7 @@ struct AboutView: View {
                 if GXHotd0gAccess.setLocalCarrierFolder(url) {
                     carrierMessage = "已保存本地载体。请重新点一次“读取”；之后重启手机也会自动使用它。"
                 } else {
-                    carrierMessage = "这个文件夹没有可用的 FileProvider 标识。请在“文件”App 的“我的 iPhone”下新建或选择一个文件夹（例如“GestaltX”）。"
+                    carrierMessage = "这个文件夹没有可用的 FileProvider 标识。请在“文件”App 的“我的 iPhone”下新建或选择一个文件夹（例如“实验室”）。"
                 }
             case .failure(let error):
                 carrierMessage = "选择失败：" + error.localizedDescription

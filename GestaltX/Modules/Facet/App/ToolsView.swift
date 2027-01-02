@@ -75,10 +75,9 @@ struct ToolsView: View {
 
     private var utilityTools: [ToolEntry] {
         ToolEntry.sortedByTitle([
-            ToolEntry(icon: "arrow.clockwise",
-                      title: L("Refresh SpringBoard"),
-                      detail: L("Reload the home screen to apply system changes"),
-                      action: { model.respring() }),
+            // The single global respring entry lives in GestaltX's root Tools
+            // tab. Tool alerts keep their contextual "Refresh SpringBoard"
+            // shortcut after an operation; do not duplicate the global row here.
             ToolEntry(icon: "arrow.left.arrow.right",
                       title: L("Transfer settings"),
                       detail: L("Import or export settings and presets"),

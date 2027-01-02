@@ -660,6 +660,7 @@
   "Freed": "Freed",
   "Clean": "Clean",
   "Clean Selected": "Clean Selected",
+  "Tap the share button on an imported pack to export it as a .tendies archive.": "Tap the share button on an imported pack to export it as a .tendies archive.",
   "\nAccess to /private/var/mobile/Library: %@\n": "\nAccess to /private/var/mobile/Library: %@\n",
   "\nCandidates and containers:\n": "\nCandidates and containers:\n",
   "\nLibrary/Caches of %@: %@\n": "\nLibrary/Caches of %@: %@\n",
@@ -1988,5 +1989,9 @@
   "Bilibili": "Bilibili",
   "Dianping": "Dianping",
   "Bundle ID": "Bundle ID",
+  "File name contains liquid/glass": "File name contains liquid/glass",
+  "Experiment config": "Experiment config",
+  "Gray release": "Gray release",
+  "Twitter archive": "Twitter archive",
   "Signing / Bundle ID mismatch: the system helper rejected the XPC connection. Set the app's Bundle ID to match your certificate's App ID when signing, or install via SideStore / AltStore / LiveContainer / a wildcard certificate.": "Signing / Bundle ID mismatch: the system helper rejected the XPC connection. Set the app's Bundle ID to match your certificate's App ID when signing, or install via SideStore / AltStore / LiveContainer / a wildcard certificate."
 }

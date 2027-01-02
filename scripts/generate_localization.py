@@ -65,7 +65,7 @@ This format cannot be converted. Import audio with the same format, sample rate 
 The app replaced this file. Its existing backup was kept.	该文件已被 App 更新，现有备份已保留。
 The original backup is invalid or belongs to another file. It was kept unchanged.	原始备份无效或属于其他文件，已保持不变。
 Save Current Launch Image	保存当前启动图
-Allow GestaltX to add photos in Settings, then try again.	请在“设置”中允许 GestaltX 添加照片，然后重试。
+Allow GestaltX to add photos in Settings, then try again.	请在“设置”中允许实验室添加照片，然后重试。
 The launch image was saved to Photos.	启动图已保存到相册。
 App Launch Images	应用启动图
 No Launch Images	暂无启动图
@@ -73,7 +73,7 @@ Only apps with readable launch images are listed. iOS may refresh these images.	
 Choose Photo	选择照片
 Shown briefly while the app opens. Close the selected app before applying.	仅在 App 启动时短暂显示。应用前请先关闭目标 App。
 The original launch images will be backed up before applying.	应用前会备份原始启动图。
-Only launch images changed by GestaltX will be restored.	仅还原由 GestaltX 修改的启动图。
+Only launch images changed by GestaltX will be restored.	仅还原由实验室修改的启动图。
 Launch image saved. Close and reopen the app to see it.	启动图已保存，请关闭并重新打开该 App 查看。
 Restored. Launch images refreshed by iOS were left unchanged.	已还原；iOS 重新生成的启动图保持不变。
 No launch images found. Open the app once, close it, then read again.	未找到启动图。请先打开该 App 一次，关闭后重新读取。
@@ -82,10 +82,10 @@ This image could not be used. Choose another image.	无法使用这张图片，�
 Importing…	正在导入…
 Share one file at a time.	一次仅分享一个文件。
 Choose a MobileGestalt plist or a wallpaper pack.	请选择 MobileGestalt plist 或壁纸包。
-Open GestaltX to confirm importing the wallpaper pack.	打开 GestaltX 以确认导入壁纸包。
+Open GestaltX to confirm importing the wallpaper pack.	打开实验室以确认导入壁纸包。
 Import this wallpaper pack? It will be added to Wallpaper Settings.	导入这个壁纸包？导入后将添加到“壁纸设置”。
 A shared file is waiting. Save or discard your current changes, then import it.	有分享的文件等待导入，请先保存或放弃当前更改。
-Import a .tendies or .zip wallpaper pack. You can also share it to GestaltX.	导入 .tendies 或 .zip 壁纸包，也可通过分享发送到 GestaltX。
+Import a .tendies or .zip wallpaper pack. You can also share it to GestaltX.	导入 .tendies 或 .zip 壁纸包，也可通过分享发送到实验室。
 Applied	已应用
 Customization	个性化
 Import Wallpaper	导入壁纸
@@ -114,7 +114,7 @@ Special Thanks	特别鸣谢
 Supported	支持
 Unsupported	不支持
 Welcome	欢迎
-Welcome to GestaltX	欢迎使用 GestaltX
+Welcome to GestaltX	欢迎使用实验室
 MobileGestalt Editor	MobileGestalt 编辑工具
 Disclaimer	免责说明
 I Understand, Continue	我已了解，继续
@@ -159,7 +159,7 @@ Enter an ISO 8601 date, such as 2026-11-09T12:00:00Z.	请输入 ISO 8601 日期�
 Tools	工具
 Backups	备份
 About	关于
-GestaltX	GestaltX
+GestaltX	实验室
 OK	好
 Cancel	取消
 Apply	应用
@@ -255,7 +255,7 @@ Stage	暂存
 Write to this device	写入本机
 Save local document	保存本地文稿
 A backup is created before writing. The result is read back and compared.	写入前会创建备份，写入后会回读并比较内容。
-This edits the opened file in GestaltX. Export it to save a copy; the system file is not changed.	仅编辑 GestaltX 中打开的文件。请导出以保存副本，系统文件不会被修改。
+This edits the opened file in GestaltX. Export it to save a copy; the system file is not changed.	仅编辑实验室中打开的文件。请导出以保存副本，系统文件不会被修改。
 Apply to Device	应用到设备
 Save Local Changes	保存本地更改
 Discard Changes	放弃更改
@@ -361,7 +361,7 @@ The write did not match the readback.	写入内容与回读结果不一致。
 The original file could not be restored.	无法恢复原始文件。
 Write verification and recovery failed. Keep the backup and recover the device file before trying again.	写入验证与恢复均失败。请保留备份，恢复设备文件后再尝试。
 The write failed. The previous file was restored and verified.	写入失败，之前的文件已恢复并通过验证。
-Device access is unavailable in the Simulator. Open a plist to explore GestaltX.	模拟器无法访问设备文件，你可以打开 plist 体验 GestaltX。
+Device access is unavailable in the Simulator. Open a plist to explore GestaltX.	模拟器无法访问设备文件，你可以打开 plist 体验实验室。
 The signed app has no usable App Group. Enable its App Group capability and sign it again.	当前签名没有可用的 App Group，请启用对应能力后重新签名。
 Choose a plist smaller than 16 MB.	请选择小于 16 MB 的 plist。
 Enter a field key.	请输入字段键名。
@@ -384,7 +384,7 @@ MobileGestalt preset research	MobileGestalt 预设研究
 MobileGestalt workflow reference	MobileGestalt 工作流参考
 Open Source	开源许可
 Third-Party Notices	第三方声明
-GestaltX is independent software. It is not affiliated with Apple or the credited projects.	GestaltX 是独立软件，与 Apple 及鸣谢项目没有隶属关系。
+GestaltX is independent software. It is not affiliated with Apple or the credited projects.	实验室是独立软件，与 Apple 及鸣谢项目没有隶属关系。
 worse_query	worse_query
 Available paths and MobileGestalt presets vary by device and OS build.	可访问的路径及 MobileGestalt 预设因设备与系统版本而异。
 Read Upstream Compatibility	查看上游兼容性说明
@@ -405,12 +405,12 @@ This preset changes unrelated cache bytes.	此预设更改了无关的缓存字�
 Unable to resolve this device's MobileGestalt cache layout.	无法解析此设备的 MobileGestalt 缓存布局。
 Importing Plist…	正在导入 plist…
 Share one MobileGestalt plist at a time.	请每次分享一个 MobileGestalt plist 文件。
-Sign GestaltX and its share extension with the same App Group, then try again.	请为 GestaltX 和分享扩展签入同一个 App Group 后重试。
+Sign GestaltX and its share extension with the same App Group, then try again.	请为实验室和分享扩展签入同一个 App Group 后重试。
 The shared plist could not be read. Share it again.	无法读取分享的 plist，请重新分享。
 A shared plist is waiting. Save or discard your current changes, then import it.	有分享的 plist 等待导入，请先保存或放弃当前更改。
 Save or discard your current changes before opening another plist.	请先保存或放弃当前更改，再打开另一个 plist。
 Import	导入
-Open GestaltX to confirm importing the plist.	请打开 GestaltX 确认导入 plist。
+Open GestaltX to confirm importing the plist.	请打开实验室确认导入 plist。
 This device's identity could not be verified. Read MobileGestalt on this device and try sharing again.	无法核验本机身份，请先读取本机 MobileGestalt 后重新分享。
 This plist belongs to another device and cannot be imported.	此 plist 的设备标识与本机不符，无法导入。
 This plist does not contain enough device identifiers to verify ownership.	此 plist 缺少足够的设备标识，无法确认属于本机。
@@ -421,14 +421,14 @@ Active	当前
 Exploit Route	漏洞路由
 Auto picks the route that works on this OS and falls back when needed. Manual modes use only the selected exploit. Log entries are tagged with the exploit actually used.	自动模式会选择当前系统可用的路由，并在需要时回退。手动模式只使用所选漏洞。日志会按实际使用的漏洞打标签。
 MG Control	MG 控制
-Read MobileGestalt in Tools, or share this device's plist to GestaltX.	在工具中读取 MobileGestalt，或将本机 plist 分享到 GestaltX。
+Read MobileGestalt in Tools, or share this device's plist to GestaltX.	在工具中读取 MobileGestalt，或将本机 plist 分享到实验室。
 This plist has been verified for this device. Import it?	已核验此 plist 属于本机，是否导入？
 This plist's device proof could not be verified on this device.	无法在本机验证此 plist 的设备凭证。
 The device proof is temporarily unavailable. Unlock this device and try again.	设备凭证暂时不可用。请解锁此设备后重试。
 This plist uses a different system cache layout and cannot be restored.	此 plist 的系统缓存布局与本机不符，无法恢复。
 Restore Imported Plist	恢复导入的 plist
 The current device file will be backed up before restoring. Restart the device afterward.	恢复前会备份当前设备文件，完成后请重启设备。
-Share this device's plist to GestaltX to edit its keys and values or restore a verified backup. Export a copy from GestaltX first to keep a device-bound proof.	现在可将本机 plist 分享到 GestaltX，核验后导入、增删改键值并恢复。建议先从 GestaltX 导出一份带本机校验凭证的备份。
+Share this device's plist to GestaltX to edit its keys and values or restore a verified backup. Export a copy from GestaltX first to keep a device-bound proof.	现在可将本机 plist 分享到实验室，核验后导入、增删改键值并恢复。建议先从实验室导出一份带本机校验凭证的备份。
 Canada	加拿大
 Model Number	型号号码
 A device restart may be required after changing the model number.	修改型号号码后可能需要重启设备。
@@ -545,27 +545,27 @@ Captured Apps	已采集的 App
 Delete Capture	删除采集记录
 No saved original was found for this sound. The app may have replaced it after the last edit.	找不到这个音频的原始备份，App 可能在编辑后替换了它。
 Pair once before capturing.	采集前先配对一次。
-GestaltX Pairing	GestaltX 配对
-Broadcasting as GestaltX	GestaltX 正在广播
+GestaltX Pairing	实验室配对
+Broadcasting as GestaltX	实验室正在广播
 Privacy & Security → Developer Mode	隐私与安全性 → 开发者模式
 Open Settings	前往设置
 Pair this iPhone once	这台 iPhone 只需配对一次
-Tap Pair with GestaltX	点按“与 GestaltX 配对”
+Tap Pair with GestaltX	点按“与实验室配对”
 Enter the 6-digit code shown below, in the Dynamic Island, or in the notification	输入下方、灵动岛或通知里显示的 6 位配对码
 The pairing code appears here, in the Dynamic Island, and as a notification.	配对码会显示在这里，也会出现在灵动岛和通知里。
 Enter this code in Settings to finish pairing.	在“设置”里输入这串配对码即可完成配对。
 Copy Code	复制配对码
 Copied	已复制
 Dynamic Island + notification	灵动岛 + 通知
-iOS could not start the background pairing task. Keep GestaltX open, or try again in a moment.	iOS 没能启动后台配对任务。请保持 GestaltX 在前台，或稍后重试。
+iOS could not start the background pairing task. Keep GestaltX open, or try again in a moment.	iOS 没能启动后台配对任务。请保持实验室在前台，或稍后重试。
 Siri AI Mode	Siri AI 模式
 Set SiriMode to 2 without spoofing hardware. Experimental; resource downloads and availability are not guaranteed.	将 SiriMode 设为 2，不伪装硬件。此功能为实验性质，不保证资源下载或功能可用。
 Restore Hardware Identity	恢复硬件身份
 Restore only the original product, board, CPU and model number from this backup. AI and region settings are kept. Restart and test Face ID and dictation afterward.	仅从此备份恢复原始产品标识、板号、CPU 和监管型号，保留 AI 与地区设置。随后请完整重启并测试 Face ID 与听写。
 A verified original hardware backup matching this device and cache is required.	需要经过验证且与当前设备和缓存匹配的原始硬件备份。
-This only deletes the imported pack from GestaltX. Applied wallpapers will be kept.	只从 GestaltX 删除导入包，已应用的壁纸会保留。
+This only deletes the imported pack from GestaltX. Applied wallpapers will be kept.	只从实验室删除导入包，已应用的壁纸会保留。
 Delete the imported wallpaper pack?	删除导入的壁纸包？
-Enjoying GestaltX?	喜欢 GestaltX 吗？
+Enjoying GestaltX?	喜欢实验室吗？
 If GestaltX is useful to you, a GitHub star helps a lot.	如果它对你有帮助，去 GitHub 点个 Star 支持一下。
 Star on GitHub	去 GitHub 点 Star
 Maybe Later	以后再说
@@ -588,11 +588,11 @@ Import Token into This Bundle ID	导入 Token 到此 Bundle ID
 Imported tokens cleared.	导入的 Token 已清除。
 Invalid or expired sandbox token.	无效或已失效的沙盒 Token。
 Paste Token from Clipboard	从剪贴板粘贴 Token
-Paste a sandbox token copied from blobswap (hotd0g helper) or another build so GestaltX can run with any Bundle ID without needing the exact profile App ID.	粘贴从 blobswap（hotd0g 助手）或其他构建复制的沙盒 Token，即可让 GestaltX 使用任意 Bundle ID 运行，无需匹配描述文件的精确 App ID。
+Paste a sandbox token copied from blobswap (hotd0g helper) or another build so GestaltX can run with any Bundle ID without needing the exact profile App ID.	粘贴从 blobswap（hotd0g 助手）或其他构建复制的沙盒 Token，即可让实验室使用任意 Bundle ID 运行，无需匹配描述文件的精确 App ID。
 Token copied to clipboard, but some paths failed:	Token 已复制到剪贴板，但部分路径失败：
 Token copied to clipboard.	Token 已复制到剪贴板。
 Token imported and activated.	Token 已导入并激活。
-Activate and copy a sandbox-extension token generated by splork. Other Bundle IDs (another GestaltX build or other hotd0g tools) can paste it here to run without the exact profile App ID. Requires a signing profile with the com.apple.developer.siri entitlement.	激活并复制由 splork 生成的沙盒扩展 Token。其他 Bundle ID（另一份 GestaltX 或其他 hotd0g 工具）可粘贴到这里，无需匹配描述文件的精确 App ID 即可运行。需要包含 com.apple.developer.siri entitlement 的签名描述文件。
+Activate and copy a sandbox-extension token generated by splork. Other Bundle IDs (another GestaltX build or other hotd0g tools) can paste it here to run without the exact profile App ID. Requires a signing profile with the com.apple.developer.siri entitlement.	激活并复制由 splork 生成的沙盒扩展 Token。其他 Bundle ID（另一份实验室或其他 hotd0g 工具）可粘贴到这里，无需匹配描述文件的精确 App ID 即可运行。需要包含 com.apple.developer.siri entitlement 的签名描述文件。
 '''
 
 

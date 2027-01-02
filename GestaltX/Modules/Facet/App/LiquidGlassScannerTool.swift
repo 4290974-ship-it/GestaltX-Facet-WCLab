@@ -48,6 +48,7 @@ final class LiquidGlassScannerModel: ObservableObject {
         controlMessage = nil
         controlMessageIsError = false
         lastControlBundleID = nil
+        let started = Date()
         let report = await Task.detached(priority: .userInitiated) {
             LiquidGlassScanner.scan(deep: deep) { text in
                 Task { @MainActor in
@@ -65,6 +66,7 @@ final class LiquidGlassScannerModel: ObservableObject {
             Int32(report.scannedApps), Int32(report.scannedGroups), Int32(report.detected.count)
         )
         if report.deepScan { text += " · " + L("Deep scan") }
+        text += String(format: " · %.2fs", Date().timeIntervalSince(started))
         summary = text
         scanning = false
         hasScanned = true
@@ -237,7 +239,8 @@ private struct LiquidGlassAppListItem: View {
             NavigationLink {
                 LiquidGlassAppDetailView(app: app, model: model, icons: icons)
             } label: {
-                LiquidGlassAppRow(app: app, image: icons.icons[app.bundleID])
+                LiquidGlassAppRow(app: app, image: icons.icons[app.bundleID],
+                                  control: model.controls[app.bundleID])
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -254,9 +257,20 @@ private struct LiquidGlassAppListItem: View {
     }
 }
 
+private func localizedLiquidGlassHint(_ hint: String) -> String {
+    switch hint {
+    case "name: liquid/glass": return L("File name contains liquid/glass")
+    case "experiment": return L("Experiment config")
+    case "gray/rollout": return L("Gray release")
+    case "Twitter archive": return L("Twitter archive")
+    default: return hint
+    }
+}
+
 private struct LiquidGlassAppRow: View {
     let app: LiquidGlassAppScan
     let image: UIImage?
+    let control: LiquidGlassControlState?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -279,13 +293,23 @@ private struct LiquidGlassAppRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                if let first = app.evidence.first {
-                    Text(first.key)
+                if let control {
+                    if !control.available {
+                        Text(L("Not ready"))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(control.enabled ? L("Enabled") : L("Not enabled"))
+                            .font(.caption2)
+                            .foregroundStyle(control.enabled ? .green : .secondary)
+                    }
+                } else if let first = app.evidence.first {
+                    Text(L("Evidence") + ": " + first.key)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 } else if !app.hints.isEmpty {
-                    Text(app.hints.joined(separator: " · "))
+                    Text(L("Hints") + ": " + app.hints.map(localizedLiquidGlassHint).joined(separator: " · "))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -410,7 +434,7 @@ private struct LiquidGlassAppDetailView: View {
                 LabeledContent(L("Bundle ID"), value: app.bundleID)
                 LabeledContent(L("Version"), value: app.version.isEmpty ? "—" : app.version)
                 if let profile = app.knownProfile {
-                    LabeledContent(L("Known capable"), value: profile)
+                    LabeledContent(L("Known capable"), value: L(profile))
                 }
             }
 

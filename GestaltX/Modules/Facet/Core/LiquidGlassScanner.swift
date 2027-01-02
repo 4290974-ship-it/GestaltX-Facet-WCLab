@@ -181,7 +181,14 @@ enum LiquidGlassScanner {
                   seenContainers.insert(container).inserted else { continue }
             let appProfile = profile(for: identifier)
             let rawName = (item["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let name = rawName.isEmpty || rawName == identifier ? (appProfile?.name ?? identifier) : rawName
+            // Known apps use the localized profile name; LaunchServices often
+            // returns the English store name on a Chinese device.
+            let name: String
+            if let appProfile {
+                name = L(appProfile.name)
+            } else {
+                name = rawName.isEmpty || rawName == identifier ? identifier : rawName
+            }
             jobs.append(Job(bundleID: identifier, name: name, version: version(from: item),
                             container: container, profile: appProfile))
         }
@@ -205,16 +212,34 @@ enum LiquidGlassScanner {
         var controls: [String: LiquidGlassControlState] = [:]
         let total = max(jobs.count, 1)
 
+        // One grant for the Application data root is much cheaper than one
+        // hotd0g XPC per app. If the parent grant does not cover the subtree,
+        // we release it and fall back to the previous per-container grants.
+        var applicationRootLease = GXCustomizationAccess.acquirePath("/private/var/mobile/Containers/Data/Application")
+        var applicationRootWorks = false
+        if applicationRootLease >= 0, let first = jobs.first, canListLibrary(first.container) {
+            applicationRootWorks = true
+        }
+        if applicationRootLease >= 0 && !applicationRootWorks {
+            worse_query_release(applicationRootLease)
+            applicationRootLease = -1
+        }
+        defer { if applicationRootLease >= 0 { worse_query_release(applicationRootLease) } }
+
         for (index, job) in jobs.enumerated() {
             progress("\(job.name) \(index + 1)/\(total)")
             var evidence: [LiquidGlassEvidence] = []
             var seen = Set<String>()
             var hints = Set<String>()
-            let appHandle = GXCustomizationAccess.acquirePath(job.container)
-            if appHandle >= 0 {
+            let inheritedAccess = applicationRootWorks && canListLibrary(job.container)
+            let appHandle: Int64 = inheritedAccess ? -1 : GXCustomizationAccess.acquirePath(job.container)
+            if inheritedAccess || appHandle >= 0 {
                 scannedApps += 1
                 var context = LiquidGlassScanContext()
-                if deep {
+                // The supported apps have targeted adapter paths. Even a "deep"
+                // run keeps them on the fast pass; only unknown apps get the
+                // expensive recursive Library/Documents walk.
+                if deep && job.profile == nil {
                     scanRoot(job.container, kind: "App", profile: job.profile, context: &context)
                 } else {
                     context.fileLimit = job.profile == nil ? 55 : 100
@@ -223,16 +248,17 @@ enum LiquidGlassScanner {
                     scanRootFast(job.container, kind: "App", profile: job.profile, context: &context)
                 }
                 merge(context, evidence: &evidence, seen: &seen, hints: &hints)
-                worse_query_release(appHandle)
+                if appHandle >= 0 { worse_query_release(appHandle) }
             } else {
                 errors.append("\(job.name): app container access denied")
             }
 
-            if deep {
+            if deep && job.profile == nil {
                 // App Group containers can hold the same experiment stores. They
                 // are mapped to the owning app by LaunchServices and scanned once.
                 // The supported write adapters keep their config in the app
-                // container, so the fast scan does not enumerate groups.
+                // container, so neither the fast scan nor the adapter path
+                // enumerates groups for them.
                 let groups = GXCustomizationAccess.applicationGroupContainers(for: job.bundleID)
                 for (groupID, groupPath) in groups {
                     if let cached = groupCache[groupPath] {
@@ -337,6 +363,13 @@ enum LiquidGlassScanner {
               let last = path.split(separator: "/").last,
               UUID(uuidString: String(last)) != nil else { return nil }
         return path
+    }
+
+    /// Cheapest useful probe for a parent-directory grant. Access is enforced at
+    /// open/read time, so a successful Library listing proves the grant reaches
+    /// the container subtree; otherwise the caller falls back to a per-app lease.
+    private static func canListLibrary(_ container: String) -> Bool {
+        (try? FileManager.default.contentsOfDirectory(atPath: container + "/Library")) != nil
     }
 
     private static func version(from item: [String: Any]) -> String {

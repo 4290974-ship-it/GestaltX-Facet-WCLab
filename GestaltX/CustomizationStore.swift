@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import Foundation
+import ZIPFoundation
 
 actor CustomizationStore {
     private let storage: URL
@@ -82,7 +83,9 @@ actor CustomizationStore {
         let temporary = fm.temporaryDirectory.appendingPathComponent("GX-Wallpaper-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: temporary) }
         try CustomizationArchive.extract(source, into: temporary)
-        return try importDescriptors(in: temporary, name: source.deletingPathExtension().lastPathComponent, id: id)
+        let packs = try importDescriptors(in: temporary, name: source.deletingPathExtension().lastPathComponent, id: id)
+        preserveOriginalArchive(source, id: id)
+        return packs
     }
     /// Imports descriptor folders GestaltX generated itself (for example video wallpapers
     /// built from the bundled VideoCAML template). The folder is consumed by the caller.
@@ -117,6 +120,122 @@ actor CustomizationStore {
         log("Wallpapers: imported \(pack.descriptors.count) descriptor(s).")
         return try listWallpapers()
     }
+
+    /// Keep the exact source archive when it is a .tendies/.zip. New imports can
+    /// then be exported byte-for-byte; older packs are rebuilt from descriptors.
+    private func preserveOriginalArchive(_ source: URL, id: UUID) {
+        let ext = source.pathExtension.lowercased()
+        guard ext == "tendies" || ext == "zip" else { return }
+        let destination = folder(id).appendingPathComponent(ext == "tendies" ? "Original.tendies" : "Original.zip")
+        do {
+            let values = try source.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+            guard values.isRegularFile == true, (values.fileSize ?? Int.max) <= CustomizationFiles.maximumFile else { return }
+            if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
+            try fm.copyItem(at: source, to: destination)
+            log("Wallpapers: kept the original archive for export.")
+        } catch {
+            log("Wallpapers: could not keep the original archive: \(error.localizedDescription)")
+        }
+    }
+
+    private func originalArchiveURL(_ id: UUID) -> URL? {
+        for name in ["Original.tendies", "Original.zip"] {
+            let url = folder(id).appendingPathComponent(name)
+            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
+                  values.isRegularFile == true, values.isSymbolicLink != true,
+                  let size = values.fileSize, size > 0, size <= CustomizationFiles.maximumFile else { continue }
+            return url
+        }
+        return nil
+    }
+
+    /// Build a .tendies archive from the stored descriptors. This is used for
+    /// packs imported before originals were preserved and for generated video
+    /// wallpapers, which never had a source archive.
+    private func writeExportArchive(_ pack: WallpaperPack, to zipURL: URL) throws {
+        let archive = try Archive(url: zipURL, accessMode: .create)
+        let root = folder(pack.id)
+        try archive.addEntry(with: "descriptors", fileURL: root, compressionMethod: .none)
+        for descriptor in pack.descriptors {
+            guard UUID(uuidString: descriptor.folder) != nil else {
+                throw CustomizationFailure("The archive contains unsafe paths or links.")
+            }
+            let source = try CustomizationFiles.checked(descriptor.folder, in: root)
+            let sourceValues = try source.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard sourceValues.isDirectory == true, sourceValues.isSymbolicLink != true else {
+                throw CustomizationFailure("The archive contains unsafe paths or links.")
+            }
+            let prefix: String
+            switch descriptor.provider {
+            case .collections: prefix = "collection"
+            case .mercury: prefix = "mercury"
+            case .video: prefix = "video-descriptor"
+            }
+            let entryRoot = "descriptors/\(prefix)-\(UUID().uuidString)"
+            try archive.addEntry(with: entryRoot, fileURL: source, compressionMethod: .none)
+            guard let enumerator = fm.enumerator(at: source,
+                                                 includingPropertiesForKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey],
+                                                 options: []) else {
+                throw CustomizationFailure("The archive contains unsafe paths or links.")
+            }
+            let base = Self.normalizedPath(source.path)
+            let basePrefix = base.hasSuffix("/") ? base : base + "/"
+            for case let url as URL in enumerator {
+                let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey])
+                if values.isSymbolicLink == true {
+                    throw CustomizationFailure("The archive contains unsafe paths or links.")
+                }
+                guard values.isDirectory == true || values.isRegularFile == true else { continue }
+                let child = Self.normalizedPath(url.path)
+                guard child.hasPrefix(basePrefix) else {
+                    throw CustomizationFailure("The archive contains unsafe paths or links.")
+                }
+                let relative = String(child.dropFirst(basePrefix.count))
+                guard !relative.isEmpty else { continue }
+                _ = try CustomizationFiles.relative(relative)
+                try archive.addEntry(with: entryRoot + "/" + relative, fileURL: url,
+                                     compressionMethod: values.isDirectory == true ? .none : .deflate)
+            }
+        }
+    }
+
+    private static func normalizedPath(_ path: String) -> String {
+        path.hasPrefix("/var/") ? "/private" + path : path
+    }
+
+    private func exportFileName(_ raw: String) -> String {
+        var name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let invalid = CharacterSet(charactersIn: "/\\:\0").union(.controlCharacters)
+        name = name.components(separatedBy: invalid).joined(separator: "-")
+        name = name.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+        if name.isEmpty { name = "Wallpaper" }
+        if name.hasPrefix(".") { name = "Wallpaper" + name }
+        if name.count > 80 { name = String(name.prefix(80)) }
+        return name + ".tendies"
+    }
+
+    /// Export one imported pack for sharing/Files. Packs imported after this
+    /// build use the exact original archive; older packs are rebuilt.
+    func exportWallpaper(_ id: UUID) throws -> TemporaryExport {
+        let pack = try loadPack(id)
+        let name = exportFileName(pack.name)
+        if let original = originalArchiveURL(id) {
+            log("Wallpapers: exporting the original archive for \(pack.name).")
+            return try TemporaryExport(fileURL: original, name: name)
+        }
+        guard !pack.descriptors.isEmpty else {
+            throw CustomizationFailure("This pack contains no compatible wallpapers.")
+        }
+        let work = fm.temporaryDirectory.appendingPathComponent("GX-WallpaperExport-\(UUID().uuidString)", isDirectory: true)
+        try fm.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: work) }
+        let zipURL = work.appendingPathComponent("export.tendies")
+        try writeExportArchive(pack, to: zipURL)
+        let export = try TemporaryExport(fileURL: zipURL, name: name)
+        log("Wallpapers: exported \(pack.name) as \(name).")
+        return export
+    }
+
     func wallpaperPreview(_ id: UUID) throws -> Data? {
         guard let name = try loadPack(id).preview else { return nil }
         return try CustomizationFiles.read(CustomizationFiles.checked(name, in: folder(id)))

@@ -46,19 +46,19 @@ The pack was saved in Wallpaper Settings. Tap Apply on it after you Clear Collec
 Videos	视频		authored
 Turn up to %d short videos into a live wallpaper pack.	最多可将 %d 个短视频制作成动态壁纸包。		authored
 Clear Collections	清除壁纸合集		authored
-Clear Collections is Pocket Poster's Reset Collections: it re-applies your current system language so PosterBoard rebuilds its wallpaper collections. Use it when Apply fails because a file already exists, or new wallpapers don't show up. Restore Original removes only wallpapers GestaltX added and restores the first PosterBoard defaults backup.	“清除壁纸合集”是 Pocket Poster 的“重置合集”（Reset Collections）功能：它会重新应用你当前的语言，让 PosterBoard 重建壁纸合集。如果“应用”因文件已存在而失败，或新壁纸没有显示，可以使用此功能。“还原原始文件”只会移除 GestaltX 添加的壁纸，并恢复第一份 PosterBoard 默认备份。		authored
+Clear Collections is Pocket Poster's Reset Collections: it re-applies your current system language so PosterBoard rebuilds its wallpaper collections. Use it when Apply fails because a file already exists, or new wallpapers don't show up. Restore Original removes only wallpapers GestaltX added and restores the first PosterBoard defaults backup.	“清除壁纸合集”是 Pocket Poster 的“重置合集”（Reset Collections）功能：它会重新应用你当前的语言，让 PosterBoard 重建壁纸合集。如果“应用”因文件已存在而失败，或新壁纸没有显示，可以使用此功能。“还原原始文件”只会移除实验室添加的壁纸，并恢复第一份 PosterBoard 默认备份。		authored
 Clear Collections?	清除壁纸合集？		authored
-GestaltX re-applies your current language (%@) so PosterBoard refreshes its collections. Existing wallpapers are kept; the screen may briefly refresh.	GestaltX 会重新应用你当前的语言（%@），让 PosterBoard 刷新合集。现有壁纸会保留，屏幕可能会短暂刷新。		authored
-Restore only wallpaper descriptors GestaltX added, and the first PosterBoard defaults backup. Force-close PosterBoard afterward.	仅还原 GestaltX 添加的壁纸描述文件，以及第一份 PosterBoard 默认备份。完成后请强制关闭 PosterBoard。		authored
+GestaltX re-applies your current language (%@) so PosterBoard refreshes its collections. Existing wallpapers are kept; the screen may briefly refresh.	实验室会重新应用你当前的语言（%@），让 PosterBoard 刷新合集。现有壁纸会保留，屏幕可能会短暂刷新。		authored
+Restore only wallpaper descriptors GestaltX added, and the first PosterBoard defaults backup. Force-close PosterBoard afterward.	仅还原实验室添加的壁纸描述文件，以及第一份 PosterBoard 默认备份。完成后请强制关闭 PosterBoard。		authored
 Classic pairing imported. Direct loopback (no VPN) is now active.	已导入经典配对，直连回环（无需 VPN）现已生效。		authored
 Imported pairing removed. Back to RemotePairing + VPN.	已移除导入的配对，恢复为 RemotePairing + VPN。		authored
 Classic lockdown pairing imported — direct loopback (no VPN) is active.	已导入经典 lockdown 配对——直连回环（无需 VPN）现已生效。		authored
 Remove Imported Pairing	移除导入的配对		authored
 Import Mac Pairing File	导入 Mac 配对文件		authored
 Direct Loopback (No VPN)	直连回环（无需 VPN）		authored
-Import the classic lockdown pairing record extracted on a Mac (/var/db/lockdown/<UDID>.plist). With it, GestaltX talks to lockdownd on this phone over the mapped-IPv6 loopback — no LocalDevVPN needed. Remove it to go back to RemotePairing + VPN.	导入在 Mac 上提取的经典 lockdown 配对记录（/var/db/lockdown/<UDID>.plist）。导入后，GestaltX 会通过映射的 IPv6 回环地址与本机 lockdownd 通信，无需 LocalDevVPN。移除后会恢复为 RemotePairing + VPN。		authored
+Import the classic lockdown pairing record extracted on a Mac (/var/db/lockdown/<UDID>.plist). With it, GestaltX talks to lockdownd on this phone over the mapped-IPv6 loopback — no LocalDevVPN needed. Remove it to go back to RemotePairing + VPN.	导入在 Mac 上提取的经典 lockdown 配对记录（/var/db/lockdown/<UDID>.plist）。导入后，实验室会通过映射的 IPv6 回环地址与本机 lockdownd 通信，无需 LocalDevVPN。移除后会恢复为 RemotePairing + VPN。		authored
 The write failed. The original file was left unchanged.	写入失败，原始文件保持不变。		authored
-Blocked on iOS 27.3 and later to protect LiveContainer's certificate and App Group data. Sign LiveContainer with an extra unused App Group, or install GestaltX standalone.	在 iOS 27.3 及更高版本上，为保护 LiveContainer 的证书与 App Group 数据，此操作已被阻止。请为 LiveContainer 额外签入一个未使用的 App Group，或单独安装 GestaltX。		authored
+Blocked on iOS 27.3 and later to protect LiveContainer's certificate and App Group data. Sign LiveContainer with an extra unused App Group, or install GestaltX standalone.	在 iOS 27.3 及更高版本上，为保护 LiveContainer 的证书与 App Group 数据，此操作已被阻止。请为 LiveContainer 额外签入一个未使用的 App Group，或单独安装实验室。		authored
 MobileGestalt access was denied. Check the OS version, signing entitlements, and Session Log.	MobileGestalt 访问被拒绝。请检查系统版本、签名权限（entitlements）与“操作日志”。		authored
 The video wallpaper template is missing from this build.	此版本缺少视频壁纸模板。		authored
 The video is too long to convert into a wallpaper.	视频过长，无法转换为壁纸。		authored
@@ -116,3 +116,4 @@ Could not list app containers. Try again after reading.	无法列出应用容器
 Freed	已释放	已釋放	cache-cleaner
 Clean	清理	清理	cache-cleaner
 Clean Selected	清理所选	清理所選	cache-cleaner
+Tap the share button on an imported pack to export it as a .tendies archive.	点按壁纸包上的分享按钮，即可将其导出为 .tendies 归档。	點按壁紙包上的分享按鈕，即可將其匯出為 .tendies 封存。	wallpaper-export
