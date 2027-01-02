@@ -37,6 +37,7 @@ struct LiquidGlassAppScan: Identifiable {
     let version: String
     let knownProfile: String?
     let knownCapable: Bool
+    let controlKind: LiquidGlassControlKind?
     let evidence: [LiquidGlassEvidence]
     let hints: [String]
 
@@ -54,9 +55,11 @@ struct LiquidGlassKnownStatus: Identifiable {
 struct LiquidGlassScanReport {
     let scannedApps: Int
     let scannedGroups: Int
+    let deepScan: Bool
     let detected: [LiquidGlassAppScan]
     let knownOnly: [LiquidGlassAppScan]
     let knownProfiles: [LiquidGlassKnownStatus]
+    let controls: [String: LiquidGlassControlState]
     let errors: [String]
 }
 
@@ -64,6 +67,7 @@ private struct LiquidGlassKnownApp {
     let name: String
     let bundleIDs: [String]
     let expectedKeys: [String]
+    let control: LiquidGlassControlKind
 }
 
 private struct LiquidGlassScanContext {
@@ -73,6 +77,9 @@ private struct LiquidGlassScanContext {
     var filesRead = 0
     var bytesRead = 0
     var entriesVisited = 0
+    var fileLimit = 180
+    var byteLimit = 24 * 1024 * 1024
+    var entryLimit = 6000
 }
 
 enum LiquidGlassScanner {
@@ -84,59 +91,61 @@ enum LiquidGlassScanner {
         LiquidGlassKnownApp(
             name: "WeChat",
             bundleIDs: ["com.tencent.xin"],
-            expectedKeys: ["liquidGlass", "Library/WechatPrivate/*/mmexpt"]
+            expectedKeys: ["clicfg_ios26_redesign_enabled", "Library/WechatPrivate/*/mmexpt"],
+            control: .wechat
         ),
         LiquidGlassKnownApp(
             name: "QQ",
             bundleIDs: ["com.tencent.mqq"],
-            expectedKeys: ["qq_liquid_glass_enabled_*", "qq_liquid_glass_enabled_key_switch"]
+            expectedKeys: ["qq_liquid_glass_enabled_*", "qq_liquid_glass_enabled_key_switch"],
+            control: .qq
         ),
         LiquidGlassKnownApp(
             name: "X",
             bundleIDs: ["com.atebits.Tweetie2"],
-            expectedKeys: ["liquidGlass", "glassGate"]
+            expectedKeys: ["T1LiquidGlassRedesignPersistedGate", "ios_liquid_glass_redesign_enabled"],
+            control: .x
         ),
         LiquidGlassKnownApp(
             name: "Weibo",
             bundleIDs: ["com.sina.weibo"],
-            expectedKeys: ["p_current_liquidGlass_tab_enable", "p_feed_detail_dyna_bottom_bar_glass_search_enable"]
+            expectedKeys: ["p_current_liquidGlass_tab_enable", "feature_use_liquidGlass_tab_disable"],
+            control: .weibo
         ),
         LiquidGlassKnownApp(
             name: "Taobao",
             bundleIDs: ["com.taobao.taobao4iphone"],
-            expectedKeys: ["T1LiquidGlassRedesignPersistedGate", "ios_liquid_glass_redesign_enabled"]
+            expectedKeys: ["DeprecatedSystemTabV2", "enableLiquidGlassOverlayTouchPriority"],
+            control: .taobao
         ),
         LiquidGlassKnownApp(
             name: "Xiaohongshu",
             bundleIDs: ["com.xingin.discover"],
-            expectedKeys: ["ios_*liquid_glass*"]
+            expectedKeys: ["ios_liquid_glass_enable", "ios_device_foldable_arr"],
+            control: .xiaohongshu
         ),
         LiquidGlassKnownApp(
             name: "Bilibili",
-            bundleIDs: ["tv.danmaku.bilianime", "com.bilibili.app.in", "com.bilibili.inter"],
-            expectedKeys: ["Liquid Glass experiment keys (auto-detected)"]
+            bundleIDs: ["tv.danmaku.bilianime", "com.bilibili.inter"],
+            expectedKeys: ["dd.adaptive_layout.enabled", "adaptive_layout.ios_models"],
+            control: .bilibili
         ),
         LiquidGlassKnownApp(
             name: "Dianping",
             bundleIDs: ["com.dianping.dpscope"],
-            expectedKeys: ["Liquid Glass experiment keys (auto-detected)"]
+            expectedKeys: ["enable_home_liquid_tabbar"],
+            control: .dianping
         ),
         LiquidGlassKnownApp(
             name: "TikTok",
             bundleIDs: ["com.zhiliaoapp.musically", "com.ss.iphone.ugc.Ame"],
-            expectedKeys: ["Liquid Glass experiment keys (auto-detected)"]
-        ),
-        LiquidGlassKnownApp(
-            name: "JD",
-            bundleIDs: ["com.360buy.jdmobile"],
-            expectedKeys: ["Liquid Glass experiment keys (auto-detected)"]
+            expectedKeys: ["ttk_tabbar_liquid_glass_enabled"],
+            control: .tiktok
         ),
     ]
 
     private static let fileSizeLimit = 4 * 1024 * 1024
     private static let plistSizeLimit = 8 * 1024 * 1024
-    private static let filesPerRoot = 180
-    private static let bytesPerRoot = 24 * 1024 * 1024
     private static let evidenceLimit = 80
     private static let skipDirectories: Set<String> = [
         "caches", "tmp", "httpstorages", "webkit", "logs", "cookies",
@@ -152,7 +161,7 @@ enum LiquidGlassScanner {
 
     // MARK: - Entry point
 
-    static func scan(progress: @escaping (String) -> Void) -> LiquidGlassScanReport {
+    static func scan(deep: Bool = false, progress: @escaping (String) -> Void) -> LiquidGlassScanReport {
         var errors: [String] = []
         let raw = GXCustomizationAccess.launchApplicationInventory(true)
         let items = raw["applications"] as? [[String: Any]] ?? []
@@ -166,6 +175,7 @@ enum LiquidGlassScanner {
             if let installed = item["installed"] as? NSNumber, !installed.boolValue { continue }
             installedIDs.insert(identifier)
             guard identifier != ownBundle,
+                  !identifier.hasPrefix("com.apple."),
                   let rawContainer = item["container"] as? String,
                   let container = canonicalContainer(rawContainer),
                   seenContainers.insert(container).inserted else { continue }
@@ -180,10 +190,19 @@ enum LiquidGlassScanner {
             errors.append(L("No readable app containers found."))
         }
 
+        // The third-party adapters resolve their targets through this map, so
+        // they never have to enumerate every container room again.
+        var registry: [String: String] = [:]
+        for job in jobs where job.profile != nil {
+            registry[job.bundleID] = job.container
+        }
+        LiquidGlassControl.register(registry)
+
         var scannedApps = 0
         var scannedGroups = 0
         var groupCache: [String: GroupScan] = [:]
         var results: [LiquidGlassAppScan] = []
+        var controls: [String: LiquidGlassControlState] = [:]
         let total = max(jobs.count, 1)
 
         for (index, job) in jobs.enumerated() {
@@ -195,30 +214,54 @@ enum LiquidGlassScanner {
             if appHandle >= 0 {
                 scannedApps += 1
                 var context = LiquidGlassScanContext()
-                scanRoot(job.container, kind: "App", profile: job.profile, context: &context)
+                if deep {
+                    scanRoot(job.container, kind: "App", profile: job.profile, context: &context)
+                } else {
+                    context.fileLimit = 70
+                    context.byteLimit = 16 * 1024 * 1024
+                    context.entryLimit = 4500
+                    scanRootFast(job.container, kind: "App", profile: job.profile, context: &context)
+                }
                 merge(context, evidence: &evidence, seen: &seen, hints: &hints)
                 worse_query_release(appHandle)
             } else {
                 errors.append("\(job.name): app container access denied")
             }
 
-            // App Group containers can hold the same experiment stores. They are
-            // mapped to the owning app by LaunchServices and scanned once.
-            let groups = GXCustomizationAccess.applicationGroupContainers(for: job.bundleID)
-            for (groupID, groupPath) in groups {
-                if let cached = groupCache[groupPath] {
+            if deep {
+                // App Group containers can hold the same experiment stores. They
+                // are mapped to the owning app by LaunchServices and scanned once.
+                // The supported write adapters keep their config in the app
+                // container, so the fast scan does not enumerate groups.
+                let groups = GXCustomizationAccess.applicationGroupContainers(for: job.bundleID)
+                for (groupID, groupPath) in groups {
+                    if let cached = groupCache[groupPath] {
+                        merge(cached, evidence: &evidence, seen: &seen, hints: &hints)
+                        continue
+                    }
+                    let groupHandle = GXCustomizationAccess.acquirePath(groupPath)
+                    guard groupHandle >= 0 else { continue }
+                    scannedGroups += 1
+                    var context = LiquidGlassScanContext()
+                    scanRoot(groupPath, kind: "App Group \(groupID)", profile: job.profile, context: &context)
+                    let cached = GroupScan(evidence: context.evidence, hints: context.hints)
+                    groupCache[groupPath] = cached
                     merge(cached, evidence: &evidence, seen: &seen, hints: &hints)
-                    continue
+                    worse_query_release(groupHandle)
                 }
-                let groupHandle = GXCustomizationAccess.acquirePath(groupPath)
-                guard groupHandle >= 0 else { continue }
-                scannedGroups += 1
-                var context = LiquidGlassScanContext()
-                scanRoot(groupPath, kind: "App Group \(groupID)", profile: job.profile, context: &context)
-                let cached = GroupScan(evidence: context.evidence, hints: context.hints)
-                groupCache[groupPath] = cached
-                merge(cached, evidence: &evidence, seen: &seen, hints: &hints)
-                worse_query_release(groupHandle)
+            }
+
+            if let profile = job.profile {
+                let state = LiquidGlassControl.probe(kind: profile.control,
+                                                     bundleID: job.bundleID,
+                                                     container: job.container)
+                controls[job.bundleID] = state
+                if state.enabled {
+                    for item in knownEvidence(for: profile.control) {
+                        let dedupe = evidenceIdentity(location: item.location, key: item.key)
+                        if seen.insert(dedupe).inserted { evidence.append(item) }
+                    }
+                }
             }
 
             let known = job.profile != nil
@@ -230,6 +273,7 @@ enum LiquidGlassScanner {
                 version: job.version,
                 knownProfile: job.profile?.name,
                 knownCapable: known,
+                controlKind: job.profile?.control,
                 evidence: evidence,
                 hints: hints.sorted()
             ))
@@ -259,9 +303,11 @@ enum LiquidGlassScanner {
         return LiquidGlassScanReport(
             scannedApps: scannedApps,
             scannedGroups: scannedGroups,
+            deepScan: deep,
             detected: detected,
             knownOnly: knownOnly,
             knownProfiles: profiled,
+            controls: controls,
             errors: errors
         )
     }
@@ -333,19 +379,87 @@ enum LiquidGlassScanner {
                       kind: kind, context: &context)
     }
 
+    /// Fast scan: the stores the supported adapters actually use plus shallow
+    /// Preferences/MMKV/Application Support for generic discovery. No App Group
+    /// leases and no deep directory walks, which is what made the first version
+    /// slow on a phone with dozens of apps.
+    private static func scanRootFast(_ root: String, kind: String,
+                                     profile: LiquidGlassKnownApp?,
+                                     context: inout LiquidGlassScanContext) {
+        scanDirectory(root + "/Library/Preferences", relative: "Library/Preferences",
+                      depth: 1, maxDepth: 1, kind: kind, context: &context)
+        scanDirectory(root + "/Library/MMKV", relative: "Library/MMKV",
+                      depth: 1, maxDepth: 2, kind: kind, context: &context)
+        scanDirectory(root + "/Library/Application Support", relative: "Library/Application Support",
+                      depth: 1, maxDepth: 2, kind: kind, context: &context)
+        scanDirectory(root + "/Documents", relative: "Documents",
+                      depth: 1, maxDepth: 2, kind: kind, context: &context)
+
+        guard let control = profile?.control else { return }
+        switch control {
+        case .wechat:
+            // This also discovers the per-account mmexpt directories through the
+            // existing special case in scanDirectory.
+            scanDirectory(root + "/Library/WechatPrivate", relative: "Library/WechatPrivate",
+                          depth: 1, maxDepth: 3, kind: kind, context: &context)
+        case .x:
+            scanAllFiles(root + "/Documents/com.twitter.TFSFeatureSwitches.config",
+                         relative: "Documents/com.twitter.TFSFeatureSwitches.config",
+                         kind: kind, depth: 1, maxDepth: 1, context: &context)
+        case .xiaohongshu:
+            scanAllFiles(root + "/Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/Files",
+                         relative: "Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/Files",
+                         kind: kind, depth: 1, maxDepth: 1, context: &context)
+            scanAllFiles(root + "/Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/KVPairs/specialCharacter",
+                         relative: "Documents/XYStorageCoreRoot/Infra/storage.infra.configCenter/KVPairs/specialCharacter",
+                         kind: kind, depth: 1, maxDepth: 1, context: &context)
+        case .dianping:
+            scanAllFiles(root + "/Documents/com.cipstorage.archiver/public/dp_halo_config_storage/com.tumblr.TMDiskCache.",
+                         relative: "Documents/com.cipstorage.archiver/public/dp_halo_config_storage/com.tumblr.TMDiskCache.",
+                         kind: kind, depth: 1, maxDepth: 1, context: &context)
+        default:
+            break
+        }
+    }
+
+    private static func knownEvidence(for control: LiquidGlassControlKind) -> [LiquidGlassEvidence] {
+        let item: (String, String, String)
+        switch control {
+        case .wechat:
+            item = ("clicfg_ios26_redesign_enabled", "1", "Library/WechatPrivate/*/mmexpt")
+        case .qq:
+            item = ("qq_liquid_glass_enabled_key_switch", "1", "Documents/mmkv/*_mmkv.UnitedConfig.storage")
+        case .x:
+            item = ("ios_liquid_glass_redesign_enabled", "true", "Documents/com.twitter.TFSFeatureSwitches.config/app.featureswitches.4.*")
+        case .weibo:
+            item = ("p_current_liquidGlass_tab_enable", "true", "Library/Preferences/*_WBAB2Configuration.plist")
+        case .taobao:
+            item = ("DeprecatedSystemTabV2", "false", "Documents/orange_storage/orange_config_*.json")
+        case .xiaohongshu:
+            item = ("ios_liquid_glass_enable", "true", "XYStorageCoreRoot · configCenter")
+        case .bilibili:
+            item = ("dd.adaptive_layout.enabled", "true", "Library/Preferences/dd_core_data.plist")
+        case .dianping:
+            item = ("enable_home_liquid_tabbar", "true", "Documents/.../Halo_cip_key_newparam")
+        case .tiktok:
+            item = ("ttk_tabbar_liquid_glass_enabled", "true", "Library/AWEStorage/UnifyStorage.sqlite")
+        }
+        return [LiquidGlassEvidence(key: item.0, value: item.1, location: item.2, source: "adapter")]
+    }
+
     private static func scanDirectory(_ directory: String, relative: String,
                                       depth: Int, maxDepth: Int,
                                       kind: String,
                                       context: inout LiquidGlassScanContext) {
         guard depth <= maxDepth,
-              context.filesRead < filesPerRoot,
-              context.bytesRead < bytesPerRoot,
-              context.entriesVisited < 6000,
+              context.filesRead < context.fileLimit,
+              context.bytesRead < context.byteLimit,
+              context.entriesVisited < context.entryLimit,
               let entries = try? FileManager.default.contentsOfDirectory(atPath: directory) else { return }
         for entry in entries {
-            if context.filesRead >= filesPerRoot || context.bytesRead >= bytesPerRoot { break }
+            if context.filesRead >= context.fileLimit || context.bytesRead >= context.byteLimit { break }
             context.entriesVisited += 1
-            if context.entriesVisited >= 6000 { break }
+            if context.entriesVisited >= context.entryLimit { break }
             let child = directory + "/" + entry
             var info = stat()
             guard child.withCString({ lstat($0, &info) }) == 0 else { continue }
@@ -381,14 +495,14 @@ enum LiquidGlassScanner {
                                                 relative: String, depth: Int,
                                                 context: inout LiquidGlassScanContext) {
         guard depth <= 2,
-              context.filesRead < filesPerRoot,
-              context.bytesRead < bytesPerRoot,
-              context.entriesVisited < 6000,
+              context.filesRead < context.fileLimit,
+              context.bytesRead < context.byteLimit,
+              context.entriesVisited < context.entryLimit,
               let entries = try? FileManager.default.contentsOfDirectory(atPath: directory) else { return }
         for entry in entries {
-            if context.filesRead >= filesPerRoot || context.bytesRead >= bytesPerRoot { break }
+            if context.filesRead >= context.fileLimit || context.bytesRead >= context.byteLimit { break }
             context.entriesVisited += 1
-            if context.entriesVisited >= 6000 { break }
+            if context.entriesVisited >= context.entryLimit { break }
             let child = directory + "/" + entry
             var info = stat()
             guard child.withCString({ lstat($0, &info) }) == 0 else { continue }
@@ -399,6 +513,41 @@ enum LiquidGlassScanner {
                 if depth < 2 {
                     scanExperimentDirectory(child, kind: kind, relative: relativePath,
                                             depth: depth + 1, context: &context)
+                }
+            } else if mode == S_IFREG {
+                let ext = (entry as NSString).pathExtension.lowercased()
+                scanFile(child, kind: kind, relative: relativePath,
+                         parseAsPlist: ext == "plist" || ext == "strings",
+                         parseAsJSON: ext == "json", context: &context)
+            }
+        }
+    }
+
+    /// Read every regular file under a known adapter directory. These stores
+    /// (TFS feature switches, XHS configCenter, Dianping Halo) use extension-less
+    /// names and deep paths that the generic walk would never guess.
+    private static func scanAllFiles(_ directory: String, relative: String,
+                                     kind: String, depth: Int, maxDepth: Int,
+                                     context: inout LiquidGlassScanContext) {
+        guard depth <= maxDepth,
+              context.filesRead < context.fileLimit,
+              context.bytesRead < context.byteLimit,
+              context.entriesVisited < context.entryLimit,
+              let entries = try? FileManager.default.contentsOfDirectory(atPath: directory) else { return }
+        for entry in entries {
+            if context.filesRead >= context.fileLimit || context.bytesRead >= context.byteLimit { break }
+            context.entriesVisited += 1
+            if context.entriesVisited >= context.entryLimit { break }
+            let child = directory + "/" + entry
+            var info = stat()
+            guard child.withCString({ lstat($0, &info) }) == 0 else { continue }
+            let mode = info.st_mode & S_IFMT
+            if mode == S_IFLNK { continue }
+            let relativePath = relative + "/" + entry
+            if mode == S_IFDIR {
+                if depth < maxDepth {
+                    scanAllFiles(child, relative: relativePath, kind: kind,
+                                 depth: depth + 1, maxDepth: maxDepth, context: &context)
                 }
             } else if mode == S_IFREG {
                 let ext = (entry as NSString).pathExtension.lowercased()
@@ -424,8 +573,8 @@ enum LiquidGlassScanner {
     private static func scanFile(_ path: String, kind: String, relative: String,
                                  parseAsPlist: Bool, parseAsJSON: Bool,
                                  context: inout LiquidGlassScanContext) {
-        guard context.filesRead < filesPerRoot,
-              context.bytesRead < bytesPerRoot else { return }
+        guard context.filesRead < context.fileLimit,
+              context.bytesRead < context.byteLimit else { return }
         var info = stat()
         guard path.withCString({ lstat($0, &info) }) == 0,
               (info.st_mode & S_IFMT) == S_IFREG else { return }

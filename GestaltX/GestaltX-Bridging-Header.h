@@ -41,3 +41,11 @@
 #import "Modules/WCLab/Core/WCLabHotUpdate.h"
 #import "Modules/WCLab/Core/WCLabDynaCfg.h"
 #import "Modules/WCLab/Core/WCHotd0g.h"
+
+// Third-party Liquid Glass adapters (ported from GPL-3.0 LiquidGlassHelper,
+// with GestaltX container/access shims). See
+// Modules/Facet/Core/LiquidGlassBackend/LICENSE-LiquidGlassHelper-GPL-3.0.txt.
+#import "Modules/Facet/Core/LiquidGlassBackend/LiquidGlassContainers.h"
+#import "Modules/Facet/Core/LiquidGlassBackend/LiquidGlassZstd.h"
+#import "Modules/Facet/Core/LiquidGlassBackend/QQGlass.h"
+#import "Modules/Facet/Core/LiquidGlassBackend/XHSConfig.h"
