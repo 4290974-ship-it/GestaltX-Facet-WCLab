@@ -286,8 +286,10 @@ struct WallpapersView: View {
                                     Button(L("Apply")) { pendingApply = pack }.disabled(pack.isApplied)
                                     Spacer()
                                     Button { Task { await model.exportWallpaper(pack) } } label: {
-                                        Image(systemName: "square.and.arrow.up")
+                                        Label(L("Export"), systemImage: "square.and.arrow.up")
                                     }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
                                     .accessibilityLabel(L("Export"))
                                     Button(role: .destructive) { pendingDelete = pack } label: { Image(systemName: "trash") }
                                         .accessibilityLabel(L("Delete"))

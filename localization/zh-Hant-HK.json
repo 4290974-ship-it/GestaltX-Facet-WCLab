@@ -660,7 +660,7 @@
   "Freed": "已釋放",
   "Clean": "清理",
   "Clean Selected": "清理所選",
-  "Tap the share button on an imported pack to export it as a .tendies archive.": "點按壁紙包上的分享按鈕，即可將其匯出為 .tendies 封存。",
+  "Tap the share button on an imported pack to export it as a .tendies archive.": "點按已匯入壁紙套件上的「匯出」按鈕，即可將其匯出為 .tendies 封存。",
   "\nAccess to /private/var/mobile/Library: %@\n": "\n授權 /private/var/mobile/Library：%@\n",
   "\nCandidates and containers:\n": "\n候選與容器：\n",
   "\nLibrary/Caches of %@: %@\n": "\n%@ 的 Library/Caches：%@\n",
